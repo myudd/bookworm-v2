@@ -1,0 +1,22 @@
+<div class="note-modal progress-modal">
+    <form class="note-form progress-form">
+        <div class="note-modal-info">
+            <div>
+                <h2 class="note-modal-title">Оновити прогрес</h2>
+                <p class="note-modal-sub progress-this-book" data-progress-book=""></p>
+            </div>
+            <button type="button" class="note-icon-btn" data-note-acts="close">×</button>
+        </div>
+
+        <div class="note-modal-body">
+            <label class="note-label" for="progress-page">Поточна сторінка</label>
+            <input class="note-input" id="progress-page" name="page" type="number" min="1" required>
+            <p class="note-modal-sub">Усього сторінок: <span data-progress-total="" class="progress-total"></span>. Остання сторінка перенесе книжку до прочитаних.</p>
+        </div>
+
+        <div class="note-modal-btns">
+            <button type="button" class="note-btn" data-note-acts="cancel">Скасувати</button>
+            <button type="submit" class="note-btn" data-note-acts="active">Зберегти</button>
+        </div>
+    </form>
+</div>

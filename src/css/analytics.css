@@ -1,0 +1,126 @@
+
+.analytic-icon-wrapper{
+    width: 44px;
+    height: 44px;
+    border-radius: 16px;
+    fill: none;
+    stroke-width: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.analytic-icon{
+    width: 100%;
+}
+.analytic-block-item:nth-child(1) .analytic-icon-wrapper {
+    background: var(--text-unactive-dark);
+    stroke: var(--background-dark);
+}
+.analytic-block-item:nth-child(2) .analytic-icon-wrapper {
+    background: #F6DDD2;
+    stroke: #B44A24;
+}
+.analytic-block-item:nth-child(3) .analytic-icon-wrapper {
+    background: #F8EBCF;
+    stroke: var(--accent-light);
+}
+.analytic-block-name{
+    font-family: "Literata", serif;
+    font-weight: 700;
+    line-height: 1;
+    font-size: 28px;
+}
+.analytic-block-description{
+    font-weight: 400;
+    font-size: 12px;
+    color: var(--text-unactive-light)
+}
+.analytic-by-blocks{
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.analytic-block-item {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: start;
+    flex-direction: column;
+    gap: 10px;
+}
+.current-week-analytics-description{
+    margin-top: 20px;
+}
+.analytics-list{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-content: stretch;
+}
+.analytic-item:last-child{
+    width: 100%;
+}
+.time-plan td{
+    padding: 7px;
+    text-align: center;
+    font-size: 12px;
+}
+.time-plan tr td:first-child{
+    text-align-last: left;
+}
+.current-week-analytics th td{
+    background: transparent;
+}
+.current-week-analytics tr:not(:first-child) td,
+.current-week-analytics tr td:not(:first-child){
+    background: var(--sand);
+    border-radius: 5px;
+}
+.time-plan tr td.lightest{
+    background: var(--text-unactive-dark);
+}
+.time-plan tr td.lighter{
+    background: var(--footer-nav);
+    color: var(--white);
+}
+.time-plan tr td.light {
+    background: var(--ebony);
+    color: var(--white);
+    font-weight: 500;
+}
+.time-plan tr td.deep{
+    background: var(--background-dark);
+    color: var(--white);
+    font-weight: 600;
+}
+@media screen and (max-width: 375px) {}
+
+@media screen and (min-width: 768px) {
+    .analytic-block-name{
+        font-size: 28px;
+    }
+    .analytic-block-description{
+        font-size: 14px;
+    }
+    .analytic-by-blocks{
+        gap: 20px;
+    }
+    .analytic-block-item{
+        max-height: 110px;
+        width: calc((100% - 40px) / 3);
+    }
+    .analytics-list{
+        gap: 16px;
+    }
+    .time-plan td{
+        font-size: 16px;
+    }
+}
+@media screen and (min-width: 1200px) {
+    .analytic-block-name{
+        font-size: 32px;
+    }
+    .time-plan td {
+        padding: 5px 10px;
+    }
+}

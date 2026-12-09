@@ -1,0 +1,145 @@
+.header {
+  padding: 14px 0;
+  margin: 0 auto;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 13px;
+  width: 100%;
+  background: var(--footer);
+}
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.nav-logo-icon{
+  line-height: 1;
+  fill: none;
+  stroke: var(--white);
+}
+
+.nav-logo{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0 10px;
+  font-size: 22px;
+}
+.logo-icon-wrapper{
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--background-dark);
+}
+.add-book{
+  background: var(--background-dark);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid var(--border);
+  fill: var(--white);
+  stroke: var(--white);
+}
+.add-book-text{
+  display: none;
+}
+.user-analytics{
+  background: var(--text-unactive-dark);
+  border: 1px solid var(--border);
+  stroke: var(--text-light);
+  fill: transparent;
+}
+.header-buttons{
+  display: flex;
+  gap: 0 8px;
+}
+.nav-list {
+  display: none;
+}
+.header-buttons button{
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  line-height: 1;
+  stroke-width: 3px;
+}
+.toggle {
+  width: 44px;
+  height: 44px;
+}
+
+.theme {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+.theme .icon {
+  width: 24px;
+  height: 24px;
+}
+@media screen and (max-width: 375px){
+  .header-buttons button{
+    width: 35px;
+    height: 35px;
+  }
+  .theme,
+  .toggle{
+    width: 35px;
+    height: 35px;   
+  }
+  .theme .icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+@media screen and (min-width: 768px){
+  .nav-list {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--sand);
+    padding: 5px 10px;
+    border-radius: 20px;
+    gap: 0 15px;
+    font-size: 14px;
+  }
+  .nav-item{
+    padding: 7px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color 250ms linear, background 250ms linear;
+  }
+  .nav-item.active{
+    color: var(--white);
+    background: var(--text-light);
+  }
+}
+@media screen and (min-width: 1200px){
+  .add-book-text {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 15px;
+    color: #fff;
+  }
+  .header-buttons .add-book{
+    width: fit-content;
+    border-radius: 999px;
+    padding: 0 10px;
+  }
+  .nav-list{
+    font-size: 16px;
+    gap: 0 30px;
+    padding: 5px 30px;
+  }
+        
+  .nav-item {
+    padding: 12px 10px;
+  }
+        
+  .nav-item:hover{
+    color: var(--white);
+    background: var(--text-light);
+  }
+}

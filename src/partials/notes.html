@@ -1,0 +1,55 @@
+<div class="note-modal note-form-modal">
+    <form class="note-form">
+        <div class="note-modal-head">
+            <div>
+                <h2 class="note-modal-title" id="note-form-title">Нова нотатка</h2>
+                <p class="note-modal-sub">
+                    <span data-note-book="" class="note-for-book"></span> · <span class="note-date" data-note-date=""></span>
+                </p>
+            </div>
+            <button type="button" class="note-icon-btn" data-note-acts="close">×</button>
+        </div>
+
+        <div class="note-modal-body">
+            <label class="note-label" for="note-text">Що хочете запам’ятати?</label>
+            <textarea class="note-textarea" id="note-text" name="text" maxlength="1000"
+                placeholder="Думка, цитата, тощо..."></textarea>
+            <div class="note-meta-row">
+                <p class="note-error" id="note-error">Напишіть хоча б кілька слів.</p>
+                <span class="note-counter" data-note-counter="">0 / 1000</span>
+            </div>
+
+            <label class="note-label" for="note-page">Сторінка <span
+                    class="note-optional">(необов’язково)</span></label>
+            <input class="note-input" id="note-page" name="page" type="number" min="1"
+                placeholder="Напр., 142">
+        </div>
+
+        <div class="note-modal-btns">
+            <button type="button" class="note-btn" data-note-acts="close">Скасувати</button>
+            <button type="submit" class="note-btn" data-note-acts="active">Зберегти нотатку</button>
+        </div>
+    </form>
+</div>
+
+<div class="note-modal notes-list-modal" >
+    <div class="note-modal-inner">
+        <div class="note-modal-head">
+            <div>
+                <h2 class="note-modal-title" id="notes-list-heading">Нотатки</h2>
+                <p class="note-modal-sub" data-notes-list-title=""></p>
+            </div>
+            <button type="button" class="note-icon-btn" data-note-acts="close" >×</button>
+        </div>
+
+        <div class="note-modal-body note-modal-body-list">
+            <p class="notes-empty">Нотаток до цієї книги ще немає.</p>
+            <ul class="notes-list"></ul>
+        </div>
+
+        <div class="note-modal-btns">
+            <button type="button" class="note-btn" data-note-acts="close">Закрити</button>
+            <button type="button" class="note-btn" data-note-acts="add">Додати нову</button>
+        </div>
+    </div>
+</div>

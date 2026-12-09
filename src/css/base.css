@@ -1,0 +1,201 @@
+:root {
+  font-family: "Nunito", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color: var(--text-light);
+  background-color: var(--background-light);
+  --dur: 0.3s;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+
+  --background-light: #F7F3EB;
+  --background-dark: #1F4D3A;
+  --border: #E6DEC9;
+
+  
+    --white: #fff;
+    --accent-light: #b44a24;
+    --highlight-light: #f7f3eb;
+
+    --text-dark: #FFEEE2;
+    --text-light: #17211C;
+
+    --text-unactive-light:#5a6560;
+    --text-unactive-dark: #E4EEE8;
+    --sand: #ece5d5;
+    --ebony: #6A7062;
+    --footer: #fbf8f2;
+    --footer-dark: #4a4d45;
+    --footer-nav: #cfc6b0;
+    /* --footer-nav-dark: */
+
+    --analitycs-light: #f6ddd2;
+    
+}
+:root body:has(.toggle:checked){
+
+
+    --background-light: #101914;
+    --background-dark: #2D6A50;
+    --border: #2C3B33;
+  
+    --white: #18231D;
+    --accent-light: #D2653B;
+    --highlight-light: #1D2B24;
+  
+    --text-light: #FFEEE2;
+    --text-unactive-light: #A3B0A8;
+  
+    --sand: #223029;
+    --ebony: #4A554D;
+    --footer: #0C1310;
+    --footer-nav: #2F3A33;
+  
+    --analitycs-light: #3A2A22;
+    color: var(--text-light);
+    background-color: var(--background-light);
+    stroke: var(--text-light);
+    fill: var(--text-light);
+}
+body:has(.toggle:checked) button{
+  stroke: var(--analitycs-light);
+}
+html{
+  scroll-behavior: smooth;
+  margin: 0;
+  padding: 0;
+}
+*{
+  box-sizing: border-box;
+  transition: background-color 250ms linear;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  min-width: 100vw;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+  transition-delay: calc(var(--dur) * 0.75);
+    transition-timing-function: cubic-bezier(0.3, 1.6, 0.5, 0.7);
+}
+
+main {
+  flex-grow: 1;
+}
+main:has(.back-link) {
+  text-align: center;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6{
+  font-family: "Literata", serif;
+}
+fieldset{
+  border: none;
+  background: transparent;
+}
+/* body:has(.toggle:checked) {
+  background-color: var(--background-dark);
+  color: var(--text-dark);
+} */
+
+.form-btns {
+  display: flex;
+  gap: 0 12px;
+  justify-content: center;
+}
+
+.form-btns button[type="submit"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--background-dark);
+  color: var(--text-dark);
+  gap: 0 10px;
+  padding: 14px 30px;
+  border-radius: 24px;
+  border: none;
+  font-size: 14px;
+}
+
+.form-btns button[type="reset"] {
+  background: transparent;
+  border: 2px solid var(--border);
+  color: var(--text-light);
+  line-height: 1;
+  border-radius: 24px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.btn-unactive-color {
+  background: var(--text-unactive-dark);
+  color: var(--background-dark);
+  border: 1px solid var(--ebony);
+  border-radius: 24px;
+  padding: 14px 30px;
+  line-height: 1;
+  font-size: 14px;
+}
+.current-item-name {
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 15px;
+}
+.subheadline-highlight{
+    font-weight: 400;
+    color: var(--text-unactive-light);
+    font-size: 12px;
+}
+.main-timer {
+  stroke: var(--text-light);
+  fill: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--text-unactive-dark);
+  box-shadow: 0 0 70px var(--text-light);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  stroke-width: 3px;
+  overflow: hidden;
+  position: absolute;
+  right: -5%;
+  z-index: 999;
+}
+.main-slide-item{
+  padding-bottom: 100px;
+}
+@media screen and (min-width: 768px) {
+  .btn-unactive-color{
+    width: fit-content;
+  }
+  .current-item-name {
+    font-size: 18px;
+  }
+  .form-btns button[type="reset"],
+  .form-btns button[type="submit"],
+  .btn-unactive-color{
+    font-size: 16px;
+    padding: 15px 30px;
+  }
+  .subheadline-highlight {
+    font-size: 14px;
+  }
+  .main-timer{
+    width: 44px;
+    height: 44px;
+  }
+}

@@ -1,0 +1,249 @@
+.shelves-item{
+    border-bottom: 8px solid var(--sand);
+    display: none;
+}
+.shelves-item.active{
+    display: block;
+}
+.book-items{
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 28px;
+    max-height: calc((156px + 5px) * 2);
+    overflow-y: scroll;
+}
+.collection-item-highlight{
+    margin-bottom: 10px;
+}
+.book-item{
+    width: 96px;
+    height: 156px;
+    display: flex;
+    justify-content: space-between;
+    flex-direction: column;
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+}
+.book-item p{
+    height: 100%;
+    width: 100%;
+    padding: 40px 5px;
+    transition: transform 250ms linear;
+    color: var(--white);
+    transform: translateY(100%);
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+.book-item img{
+    width: 96px;
+    border-radius: 12px;
+}
+.book-item:hover{
+    background: var(--background-dark);
+}
+.book-item:hover img{
+    opacity: 0;
+}
+.book-item:hover p{
+    transform: translateY(0);
+}
+.menu-shelves-list{
+    font-weight: 700;
+    font-size: 12px;
+    text-align: center;
+    display: flex;
+    justify-content: space-between;
+    gap: 0 30px;
+    margin-bottom: 10px;
+    color: var(--text-unactive-light);
+}
+.menu-shelves-list li{
+    padding: 5px;
+    border-radius: 999px;
+    cursor: pointer;
+}
+.menu-shelves-list li.active{
+    color: var(--white);
+    background: var(--text-light);
+}
+.shelves-wrapper{
+    background: var(--white);
+    border-radius: 14px;
+    padding: 11px 20px;
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+}
+.collection-plans-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+}
+.collection-plans-wrapper .current-item{
+    width: 100%;
+}
+.plan-name{
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text-light);
+    margin-bottom: 2px;
+}
+.plan-analytics{
+    color: var(--text-unactive-light);
+    font-weight: 400;
+    font-size: 13px;
+}
+.collection-plans-list{
+    padding: 10px 28px;
+    list-style-type: none;
+    counter-reset: rank-counter;
+    margin-bottom: 13px;
+    max-height: calc((20px + 13px) * 5);
+    overflow-y: scroll;
+}
+.collection-plans-item{
+    position: relative;
+}
+.collection-plans-item:not(:last-child){
+    margin-bottom: 12px;
+}
+.collection-plans-item::before{
+    content: counter(rank-counter);
+    counter-increment: rank-counter;
+    background: var(--text-unactive-dark);
+    height: 22px;
+    width: 22px;
+    border-radius: 50%;
+    top: 0;
+    left: -28px;
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--background-dark);
+}
+.book-heart,
+.book-clock{
+    stroke: var(--text-light);
+    fill: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--text-unactive-dark);
+    box-shadow: 0 0 70px var(--text-light);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    position: absolute;
+    cursor: pointer;
+    top: 1%;
+    z-index: 999;
+    transition: fill 250ms linear, background 250ms linear;
+}
+.book-heart{
+    right: 1%;
+    stroke-width: 3px;
+}
+.book-clock{
+    left: 1%;
+    stroke-width: 2px;
+}
+.heart-check, .clock-check{
+    display: none;
+}
+.book-heart:has(.heart-check:checked){
+    fill: var(--text-dark);
+    background: var(--background-dark);
+    stroke: var(--text-dark);
+    
+}
+.book-clock:has(.clock-check:checked){
+    background: var(--ebony);
+    stroke: var(--text-dark);
+    
+}
+.collection-plans-end-before{
+    font-weight: 400;
+    font-size: 14px;
+    color: var(--text-unactive-light);
+}
+.end-date{
+    color: var(--text-light);
+    font-weight: 700;
+    margin-left: 12px;
+}
+@media screen and (min-width: 768px) {
+    .book-items {
+        max-height: calc((176px + 10px) * 2);
+        justify-content: start;
+    }
+    .menu-shelves{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .menu-shelves-list{
+        font-size: 14px;
+    }
+    .book-item {
+        width: 116px;
+        height: 176px;
+    }
+    .collection-shelves{
+        padding-bottom: 20px;
+    }
+    .collection-plans-item:not(:last-child){
+        margin-bottom: 12px;
+    }
+    
+    .collection-plans-wrapper .current-item{
+        width: calc((100% - 16px) / 2);
+    }
+    
+    .collection-plans-wrapper{
+        gap: 16px;
+    }
+    .plan-name{
+        font-size: 16px;
+        margin-bottom: 4px;
+    }
+    .plan-analytics{
+        font-size: 13px;
+    }
+    .collection-plans-item::before{
+        height: 30px;
+        width: 30px;
+            
+        left: -38px;
+        font-size: 14px;
+    }
+    .collection-plans-list{
+        padding: 10px 40px;
+
+    }
+    .favorites-shelf{
+        max-height: 192px;
+    }
+    
+    .collection-plans-end-before{
+        font-size: 14px;
+    }
+    .shelves-wrapper{
+        margin-bottom: 12px;
+    }
+    .book-item img{
+        width: 116px;
+    }
+
+}
+@media screen and (min-width: 1200px) {
+    
+}

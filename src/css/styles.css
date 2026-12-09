@@ -1,0 +1,24 @@
+/**
+  |============================
+  | include css partials with
+  | default @import url()
+  |============================
+*/
+/* Common styles */
+@import url('./reset.css');
+@import url('./base.css');
+@import url('./container.css');
+@import url('./animations.css');
+@import url('./change-theme.css');
+
+/* Sections style */
+@import url('./header.css');
+@import url('./reading.css');
+@import url('./current-book.css');
+@import url('./favorites.css');
+@import url('./full-collection.css');
+@import url('./analytics.css');
+@import url('./footer.css');
+@import url('./add-new.css');
+@import url('./additional-forms.css');
+@import url('./notes.css');

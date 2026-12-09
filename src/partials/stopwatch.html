@@ -1,0 +1,39 @@
+<div class="stopwatch-wrapper">
+    <div class="container">
+
+            <div id="display">00:00:00</div>
+            <div class="buttons form-btns">
+                <button id="start">Почати</button>
+                <button id="stop">Стоп</button>
+                <button id="reset">Скинути</button>
+            </div>
+            <form action="" class="stopwatch-form">
+                <div class="manual-time-inputs">
+                    <label for="manual-time" class="manual-time">
+                        Ввести вручну
+                        <input type="checkbox" name="manual-time" id="manual-time">
+                    </label>
+                    <input type="number" disabled min="0" max="24" name="hours" title="Години" id="hours" placeholder="00">
+                    <input type="number" disabled min="0" max="59" name="minutes" title="Хвилини" id="minutes" placeholder="00">
+                </div>
+                <div class="timer-btns">
+                    <button class="add-book-close" title="Закрити">
+                        <svg width="20" height="20">
+                            <use href="./img/icons.svg#icon-close"></use>
+                        </svg>
+                    </button>
+                    <button type="button" class="minimize-timer" title="Сховати">
+                        <svg width="15" height="15">
+                            <use href="./img/icons.svg#icon-clock"></use>
+                        </svg>
+                    </button>
+                    <button type="submit" class="done-timer" title="Завершити сесію">
+                        <svg width="15" height="15">
+                            <use href="./img/icons.svg#icon-check"></use>
+                        </svg>
+                    </button>
+            </form>
+            
+            </div>
+    </div>
+</div>

@@ -1,0 +1,126 @@
+<div class="section modal-add-new">
+    <div class="container">
+        <ul class="search-suggestions">
+            
+        </ul>
+        <form action="" class="form-add-new" method="get">
+            <input type="text" name="title" id="" placeholder="Введіть назву">
+        </form>
+        <form class="add-book-details" action="" method="get">
+            <div class="additions">
+                <p class="form-name">Чудово! 
+                    <br>Давайте додамо книжку:</p>
+                <button class="add-book-close">
+                    <svg width="20" height="20">
+                        <use href="./img/icons.svg#icon-close"></use>
+                    </svg>
+                </button>
+            </div>
+                <fieldset class="inherited-fields">
+                    <label for="title">Назва</label>
+                        <input type="text" name="title" id="title" disabled class="book-info-item title"></input>
+                    
+                    <label for="author"> Автор</label>
+                        <input type="text" name="author" id="author" disabled class="book-info-item author"></input>
+                    
+                </fieldset>
+                <div id="calendar">
+                    <input type="text" name="calendar" id="calendar-input" aria-label="Choose a date">
+                </div>
+                <input type="text" class="date-input" name="date">
+                <label class="new-book-dates" for="reading">
+                    <input type="checkbox" id="reading" name="reading" class="new-book-done">
+                    Ще читаю (дата завершення — пізніше)
+                </label>
+                <fieldset class="progress">
+                    <legend>Скільки прочитано</legend>
+                    <div class="progress__track">
+                        <label><input type="radio" name="progress" value="all" checked> Вся книжка</label>
+                        <label><input type="radio" name="progress" value="part"> Частину</label>
+                    </div>
+                </fieldset>
+                
+                <fieldset class="add-book-pages">
+                    <label for="pages">Усього сторінок</label>
+                    <input type="text" name="pages" id="pages">
+                    <span class="all-pages active"> </span>
+                </fieldset>
+                
+                
+                
+                <fieldset class="add-book-like">
+                    <legend for="">Враження</legend>
+                    <label for="like" class="add-book-choice">
+                        <svg class="icon" width="24" height="24">
+                            <use href="./img/icons.svg#icon-thumb-up" />
+                        </svg>
+                        Cподобалось
+                        <input type="radio" name="like" value="like" id="like">
+                    </label>
+                    <label for="dislike" class="add-book-choice">
+                        <svg class="icon" width="24" height="24">
+                            <use href="./img/icons.svg#icon-thumb-down" />
+                        </svg>
+                        Ні
+                        <input type="radio" name="like" value="dislike" id="dislike">
+                    </label>
+                </fieldset>
+                <fieldset class="stars">
+                    <legend>Оцінка</legend>
+                        <label class="star" title="1">
+                            <input type="radio" name="starlike" value="1">
+                            <span class="sr">1 з 5</span>
+                            <svg
+                                class="icon">
+                                <use href="./img/icons.svg#icon-star" />
+                            </svg>
+                        </label>
+                        <label class="star" title="2">
+                            <input type="radio" name="starlike" value="2">
+                            <span class="sr">2 з 5</span>
+                            <svg
+                                class="icon">
+                                <use href="./img/icons.svg#icon-star" />
+                            </svg>
+                        </label>
+                        <label class="star" title="3">
+                            <input type="radio" name="starlike" value="3">
+                            <span class="sr">3 з 5</span>
+                            <svg
+                                class="icon">
+                                <use href="./img/icons.svg#icon-star" />
+                            </svg>
+                        </label>
+                        <label class="star" title="4">
+                            <input type="radio" name="starlike" value="4">
+                            <span class="sr">4 з 5</span>
+                            <svg
+                                class="icon">
+                                <use href="./img/icons.svg#icon-star" />
+                            </svg>
+                        </label>
+                        <label class="star" title="5">
+                            <input type="radio" name="starlike" value="5">
+                            <span class="sr">5 з 5</span>
+                            <svg
+                                class="icon">
+                                <use href="./img/icons.svg#icon-star" />
+                            </svg>
+                        </label>
+                </fieldset>
+                <label class="new-book-is-fav" for="newfav">
+                    <input type="checkbox" name="newfav" id="newfav" class="new-book-fav">
+                    Неймовірно! А може додамо її в улюблені?
+                </label>
+                <fieldset class="add-book-btns form-btns">
+                    <button type="reset">Скасувати</button>
+                    <button type="submit">
+                        <svg width="20" height="20">
+                            <use href="./img/icons.svg#icon-plus"></use>
+                        </svg>
+                        Додати книжку
+                    </button>
+                </fieldset>
+            </form>
+    </div>
+</div>

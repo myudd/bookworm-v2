@@ -1,0 +1,125 @@
+
+.toggle:before,
+.toggle:after {
+    background: var(--text-dark);
+}
+.toggle:checked:before,
+.toggle:checked.curtain{
+    background: var(--background-dark);
+}
+.toggle:checked{
+    background-color: var(--text-dark) ;
+    color: var(--background-dark);
+}
+form,
+.toggle {
+    position: relative;
+    transition-delay: calc(var(--dur) * 0.75);
+    transition-timing-function: cubic-bezier(0.3, 1.6, 0.5, 0.7);
+}
+.curtain,
+.sr,
+.toggle:before,
+.toggle:after {
+    position: absolute;
+}
+
+.curtain,
+.toggle:before,
+.toggle:after {
+    transition: transform var(--dur);
+}
+
+.curtain,
+.toggle:before,
+.toggle:checked:after {
+    transition-timing-function: ease-out;
+}
+
+.sr {
+    top: 0;
+    left: 0;
+}
+
+
+.sr,
+.toggle {
+    overflow: hidden;
+}
+
+.sr {
+    clip: rect(1px, 1px, 1px, 1px);
+    color: transparent;
+    width: 30px;
+    height: 30px;
+}
+
+.toggle {
+    background: var(--background-dark);
+    cursor: pointer;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    -webkit-appearance: none;
+    appearance: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.theme .icon {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+
+.theme__label {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    color: var(--text-dark);
+}
+
+.icon {
+    grid-area: 1 / 1;
+    transition: transform var(--dur), opacity var(--dur);
+}
+
+.icon--moon {
+    opacity: 0;
+    transform: translateX(-24px);
+}
+
+.toggle:checked+.theme__label {
+    color: var(--background-dark);
+}
+
+.toggle:checked+.theme__label .icon--sun {
+    opacity: 0;
+    transform: translateX(24px);
+}
+
+.toggle:checked+.theme__label .icon--moon {
+    opacity: 1;
+    transform: none;
+}
+
+
+.toggle:focus {
+    outline: transparent;
+}
+
+body:has(.toggle:checked) .logo-icon-wrapper{
+    background-color: var(--text-dark);
+    color: var(--background-dark);
+    stroke: var(--background-dark);
+}
+body:has(.toggle:checked) .logo-icon-wrapper svg{
+    stroke: var(--background-dark);
+}

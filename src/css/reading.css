@@ -1,0 +1,125 @@
+
+
+.current-item {
+    background: var(--white);
+    border-radius: 14px;
+    width: 343px;
+    padding: 21px 20px;
+    border: 1px solid var(--border);
+}
+
+.current-progress {
+    background: var(--background-dark);
+    color: var(--text-unactive-dark);
+}
+
+.now-reading {
+    margin: 0 auto;
+    width: fit-content;
+}
+
+.now-reading-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 10px 0;
+}
+
+
+.now-reading-end{
+    font-weight: 700;
+    font-size: 44px;
+    font-family: "Literata", serif;
+    text-align: center;
+    margin-bottom: 10px;
+}
+.now-reading-small-highlights{
+    text-align: center;
+}
+.analytics-btn{
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    background: var(--text-dark);
+    stroke: var(--text-light);
+    fill: var(--text-light);
+    stroke-width: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--border);
+}
+.current-pages-per-day {
+    text-align: center;
+    font-weight: 700;
+    font-size: 22px;
+    text-align: center;
+    font-family: "Literata", serif;
+    margin-top: 50px;
+}
+.reading-prognoses{
+    background: var(--analitycs-light);
+    border: 2px solid var(--white);
+}
+.current-book-quote{
+    font-weight: 400;
+    font-size: 16px;
+    font-family: "Literata", serif;
+    line-height: 1.5;
+}
+.current-quote-block{
+    justify-content: space-between;
+    display: flex;
+    flex-direction: column;
+    gap: 20px 0;
+}
+
+
+@media screen and (max-width: 375px) {}
+
+@media screen and (min-width: 768px) {
+    .now-reading{
+        width: 100%;
+    }
+    .now-reading-highight{
+        text-align: center;
+    }
+    .now-reading-wrapper {
+        flex-wrap: wrap;
+        flex-direction: row;
+        width: 100%;
+        align-items: stretch;
+        justify-content: stretch;
+        gap: 16px;
+    }
+    .current-item.now-reading-block:first-child{
+        width: 100%;
+    }
+    .current-item.now-reading-block:not(:first-child) {
+        width: calc((100% - 20px) /2);
+        align-self: stretch;
+    }
+    
+    .current-book-quote {
+        font-size: 19px;
+    }
+    .now-reading .current-book-btns {
+        flex-direction: row;
+    }
+        .current-item.now-reading-block:nth-child(2){
+            height: auto;
+        }
+        .now-reading-end{
+            margin-bottom: 25px;
+        }
+        .now-reading-highight{
+            margin-bottom: 15px;
+        }
+        .reading-prognoses .current-item-name{
+            margin-bottom: 15px;
+        }
+}
+
+@media screen and (min-width: 1200px) {
+    
+
+}

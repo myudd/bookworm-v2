@@ -1,0 +1,36 @@
+/* Styles for Mobile devices */
+.container {
+  min-width: 320px;
+  max-width: 375px;
+  margin: 0 auto;
+  position: relative;
+}
+.main-slide-item{
+  display: none;
+  opacity: 0;
+}
+.main-slide-item.active{
+  display: block;
+  opacity: 1;
+  transition-delay: opacity 50ms;
+  transition: opacity 200ms linear;
+}
+/* Styles for Tablet devices */
+@media only screen and (max-width: 375px) {
+  .container {
+    max-width: 100%;
+    padding: 0 20px;
+  }
+}
+/* Styles for Tablet devices */
+@media only screen and (min-width: 768px) {
+  .container {
+    max-width: 768px;
+  }
+}
+/* Styles for Desktop devices */
+@media only screen and (min-width: 1200px) {
+  .container {
+    max-width: 1200px;
+  }
+}

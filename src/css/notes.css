@@ -1,0 +1,253 @@
+.note-form,
+.note-modal-inner {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+}
+
+.note-modal-body-list {
+    z-index: 1;
+}
+#note-form-modal.active{
+    z-index: 9999;
+}
+.note-modal-btns{
+    margin: 0 auto 30px;
+    display: flex;
+    gap: 20px;
+}
+.note-modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 24px 24px 12px;
+}
+
+.note-modal-title {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.2;
+}
+
+.note-modal-sub {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--text-unactive-light);
+}
+
+.note-modal-body {
+    padding: 8px 24px 16px;
+    overflow-y: auto;
+}
+
+.note-modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 24px 24px;
+    border-top: 1px solid var(--border);
+}
+
+.note-label {
+    display: block;
+    margin: 12px 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.note-optional {
+    font-weight: 400;
+    color: var(--text-unactive-light);
+}
+
+.note-textarea,
+.note-input {
+    width: 100%;
+    padding: 14px 16px;
+    color: var(--text-light);
+    background: var(--sand);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+}
+
+.note-textarea {
+    min-height: 120px;
+}
+
+.note-textarea:focus-visible,
+.note-input:focus-visible {
+    outline: 2px solid var(--background-dark);
+    outline-offset: 2px;
+    background: #fff;
+}
+
+
+.note-meta-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 6px;
+    font-size: 13px;
+}
+
+.note-error {
+    margin: 0;
+    color: var(--accent-light);
+}
+
+.note-counter {
+    margin-left: auto;
+    color: var(--text-unactive-light);
+}
+
+.note-btn {
+    padding: 12px 22px;
+    font-weight: 500;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.15s;
+}
+
+.note-btn:active {
+    transform: scale(0.98);
+}
+.note-btn[data-note-acts="active"],
+.note-btn[data-note-acts="add"] {
+    color: var(--white);
+    background: var(--background-dark);
+}
+
+.note-btn[data-note-acts="close"], 
+.note-btn[data-note-acts="cancel"] {
+    color: var(--background-light);
+    background: var(--ebony);
+    border-color: rgba(31, 77, 58, 0.35);
+}
+
+.note-icon-btn {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    font-size: 22px;
+    line-height: 1;
+    color: var(--background-dark);
+    background: var(--accent-light);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.notes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.note-item {
+    padding: 16px;
+    background: var(--sand);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+}
+
+.note-item-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-unactive-light);
+}
+
+.note-item-page {
+    padding: 2px 10px;
+    color: var(--text-dark);
+    background: var(--ebony);
+    border-radius: 999px;
+}
+
+.note-item-text {
+    margin: 8px 0 12px;
+    line-height: 1.5;
+}
+
+.note-delete {
+    padding: 6px 14px;
+    font-size: 13px;
+    color: var(--accent-light);
+    background: transparent;
+    border: 1px solid rgba(181, 80, 42, 0.35);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+
+.note-delete[data-confirm='true'] {
+    color: var(--white);
+    background: var(--accent-light);
+    border-color: var(--accent-light);
+}
+
+.notes-empty {
+    margin: 24px 0;
+    text-align: center;
+    color: var(--text-unactive-light);
+}
+
+.notes-latest-meta {
+    font-size: 13px;
+    color: var(--text-unactive-light);
+}
+
+.notes-latest-text {
+    overflow: hidden;
+}
+
+.note-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(26, 36, 32, 0.45);
+}
+
+.note-modal.active {
+    display: flex;
+}
+
+.note-form,
+.note-modal-inner {
+    display: flex;
+    flex-direction: column;
+    max-width: 500px;
+    max-height: 85%;
+    background: var(--white);
+    border-radius: 24px;
+    overflow: hidden;
+}
+
+.note-modal.active .note-form,
+.note-modal.active .note-modal-inner {
+    animation: menu-pop 0.22s ease-out;
+}
+
+.note-modal.active .note-modal-inner{
+    z-index: 9998;
+}
+
+.note-modal.active .note-form-modal{
+    z-index: 9999;
+}
+
+.note-modal-body {
+    min-height: 0;
+    padding: 8px 24px 16px;
+    overflow-y: auto;
+}

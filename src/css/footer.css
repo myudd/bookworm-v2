@@ -1,0 +1,88 @@
+.footer {
+  padding: 10px 0;
+  background: var(--footer);
+  border-top: 1px solid var(--border);
+  width: 100%;
+  margin-top: 24px;
+  z-index: 9997;
+  position: fixed;
+  bottom: 0;
+}
+.footer .container{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.footer-nav-item{
+  width: 10px;
+  height: 10px;
+  background: var(--footer-nav);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.footer-nav-item.current {
+  width: 28px;
+  background: var(--background-dark);
+}
+.footer-nav{
+  display: flex;
+  gap: 34px;
+  justify-content: center;
+  align-items: center;
+}
+.current-page{
+  font-weight: 700;
+  font-size: 12px;
+  font-family: "Literata", serif;
+}
+.current-name{
+  font-weight: 400;
+  color: var(--text-unactive-light);
+  margin-left: 12px;
+}
+
+.footer-slides-btns button,
+.current-slides-btns button{
+  stroke: var(--text-light);
+  fill: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--white);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  stroke-width: 3px;
+  overflow: hidden;
+
+}
+.footer-slides-btns button:last-child,
+.current-slides-btns button:last-child{
+  background: var(--background-dark);
+  stroke: var(--text-dark);
+}
+.footer-slides-btns button:last-child,
+.current-slides-btns button:last-child{
+  background: var(--background-dark);
+}
+
+@media screen and (min-width: 768px) {
+  .footer-slides-btns button {
+    width: 44px;
+    height: 44px;
+  }
+  .footer {
+    padding: 16px 0;
+  }
+  .footer-nav-item{
+    width: 14px;
+    height: 14px;
+  }
+  .current-page{
+    font-size: 14px;
+  }
+  .current-name{
+    margin-left: 14px;
+  }
+}
