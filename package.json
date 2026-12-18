@@ -3,13 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "description": "Bu proje Vite kullanılarak oluşturulmuştur. Ek özelliklerin tanınması ve özelleştirilmesi için [belgelere bakın](https://vitejs.dev/).",
-  "homepage": "https://github.com/myudd/bookworm#readme",
+  "homepage": "https://github.com/myudd/bookworm-v2#readme",
   "bugs": {
-    "url": "https://github.com/myudd/bookworm/issues"
+    "url": "https://github.com/myudd/bookworm-v2/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/myudd/bookworm.git"
+    "url": "git+https://github.com/myudd/bookworm-v2.git"
   },
   "license": "ISC",
   "author": "myudd <yudintseva2708@gmail.com>",
@@ -17,7 +17,7 @@
   "main": "src/",
   "scripts": {
     "dev": "vite",
-    "build": "vite build --base=/bookworm/",
+    "build": "vite build --base=/bookworm-v2/",
     "preview": "vite preview"
   },
   "dependencies": {
