@@ -76,6 +76,7 @@
     padding: 11px 20px;
     border: 1px solid var(--border);
     margin-bottom: 10px;
+    min-width: 100%;
 }
 .collection-plans-wrapper {
     display: flex;
@@ -179,6 +180,9 @@
     color: var(--text-light);
     font-weight: 700;
     margin-left: 12px;
+}
+.collection-shelves{
+    min-width: 100%;
 }
 @media screen and (min-width: 768px) {
     .book-items {

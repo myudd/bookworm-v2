@@ -1,10 +1,12 @@
+import { isStrike, readedOrNot, renderFullAnalytics, renderReadingStats, rythmOfReading } from "./analytic.js";
+import { refs } from "./refs.js";
+import { makeActive, makeUnactive } from "./helpers.js";
 import { storage } from "./storage.js";
 import { date } from "./targets.js";
+import { addReadingTimeRemote } from "./user-info.js";
 
 
 
-export const stopwatcher = document.querySelector('.stopwatch-wrapper');
-export const stopwatchForm = document.querySelector('.stopwatch-form');
 
 let timer = null;
 let milliseconds = 0;
@@ -37,12 +39,20 @@ export const stopwatch = () => {
     displayedHours = hours;
   }
 
-  document.getElementById("display").innerHTML =
+  refs.displayTime.innerHTML =
     displayedHours +
     ":" +
     displayedMinutes +
     ":" +
     displayedSeconds;
+  if (refs.timeContinue.classList.contains('active')) {
+      refs.timeContinue.textContent = 
+        displayedHours +
+      ":" +
+      displayedMinutes +
+      ":" +
+      displayedSeconds;
+  }
 }
 let readingTime = 0;
 
@@ -87,7 +97,8 @@ const stop = () => {
   }
 }
   const stopManual = () => {
-    readingTime = (+hoursField.value * 60 + +minutesField.value) * 60;
+    readingTime = (+refs.hoursField.value * 60 +
+      +refs.minutesField.value) * 60;
     
     if (clicked == true) {
       window.clearInterval(timer);
@@ -99,83 +110,116 @@ const stop = () => {
     seconds = 0;
     minutes = 0;
     hours = 0;
-    document.getElementById('display').innerHTML = "00:00:00";
+    refs.displayTime.innerHTML = "00:00:00";
     window.clearInterval(timer);
     clicked = false;
-  }
-  const startBtn = document.querySelector('#start'),
-    stopBtn = document.querySelector('#stop'),
-    resetBtn = document.querySelector('#reset'),
-    hoursField = document.querySelector('#hours'),
-    minutesField = document.querySelector('#minutes');
+}
+  
 
-  const stopwatcherEvents = (event) => {
+const today = new Date().getDay();
+
+
+refs.stopwatchForm.weakday.value = today;
+for (let i = 0; i <= 6; i++){
+  if (i > today) {
+    refs.stopwatchForm.elements.weakday[i].setAttribute('disabled', true)
+  }
+}
+
+
+
+const stopwatcherEvents = async (event) => {
+    
     if (event.type === "click") {
+      
+      if (!event.target.closest('.container')) {
+        makeUnactive(refs.stopwatcher)
+        reset()
+      }
+      
       if (event.target.closest('#start')) {
-        resetBtn.classList.remove('active');
-        if (!startBtn.classList.contains('active')) {
-          startBtn.classList.add('active');
-          stopBtn.classList.remove('active');
+        makeUnactive(refs.resetBtn);
+        if (!refs.startBtn.classList.contains('active')) {
+          makeActive(refs.startBtn);
+          makeUnactive(refs.stopBtn);
           start();
         } else {
-          stopBtn.classList.add('active');
-          startBtn.classList.remove('active');
+          makeActive(refs.stopBtn);
+          makeUnactive(refs.startBtn);
           stop();
         }
         
       } else if (event.target.closest('#stop')) {
         
         
-        resetBtn.classList.remove('active');
-        
-        if (!stopBtn.classList.contains('active')) {
+        makeUnactive(refs.resetBtn);
+
+        if (!refs.stopBtn.classList.contains('active')) {
           stop();
-          startBtn.classList.remove('active');
-          stopBtn.classList.add('active');
+          makeActive(refs.stopBtn);
+          makeUnactive(refs.startBtn);
         } else {
-          startBtn.classList.add('active');
-          stopBtn.classList.remove('active');
+          makeActive(refs.startBtn);
+          makeUnactive(refs.stopBtn);
           start();
         }
 
       } else if (event.target.closest('#reset')) {
         reset();
-        stopBtn.classList.remove('active');
-        startBtn.classList.remove('active');
-        resetBtn.classList.add('active');
+        makeUnactive(refs.startBtn);
+        makeUnactive(refs.stopBtn);
+        makeActive(refs.resetBtn);
+
+
       } else if (event.target.closest('.minimize-timer')) {
-        stopwatcher.classList.remove('active');
+        makeUnactive(refs.stopwatcher);
+        makeActive(refs.timeContinue);
       } else if (event.target.closest('.add-book-close')) {
-        stop();
-        stopwatcher.classList.remove('active');
+        if (confirm('Ви впевнені, що хочете зупинити таймер?')) {
+          stop();
+          makeUnactive(refs.stopwatcher);
+          makeUnactive(refs.timeContinue);
+        }
+
       }
+      else if (!event.target.closest('.container')) {
+        makeUnactive(refs.stopwatcher);
+        reset();
+    }
     } else if (event.type === "change") {
-      if (document.querySelector('#manual-time').checked) {
-        hoursField.removeAttribute('disabled');
-        minutesField.removeAttribute('disabled');
+      if (refs.manualTime.checked) {
+        refs.hoursField.removeAttribute('disabled');
+        refs.minutesField.removeAttribute('disabled');
       } else if (!document.querySelector('#manual-time').checked) {
-        hoursField.setAttribute('disabled', true);
-        minutesField.setAttribute('disabled', true);
+        refs.hoursField.setAttribute('disabled', true);
+        refs.minutesField.setAttribute('disabled', true);
       }
     } else if (event.type === "submit") {
       event.preventDefault();
-      if (minutesField.value || hoursField.value) {
+      
+      
+      const day = refs.stopwatchForm.weakday.value;
+
+      if (refs.minutesField.value || refs.hoursField.value) {
         stopManual();
 
       } else {
         stop();
       }
-      storage.addReadingTime(readingTime);
-      stopwatcher.classList.remove('active');
-      reset();
+      
+      await addReadingTimeRemote(readingTime, day);
+      await renderFullAnalytics();
+      refs.stopwatchForm.reset();
+      makeUnactive(refs.stopwatcher);
+      makeUnactive(refs.timeContinue);
     }
   }
-  stopwatchForm.addEventListener('submit', (event) => {
+  refs.stopwatchForm.addEventListener('submit', (event) => {
     stopwatcherEvents(event);
   })
-  stopwatchForm.addEventListener('change', (event) => {
+  refs.stopwatchForm.addEventListener('change', (event) => {
     stopwatcherEvents(event);
   })
-  stopwatcher.addEventListener('click', (event) => {
+  refs.stopwatcher.addEventListener('click', (event) => {
     stopwatcherEvents(event);
   })

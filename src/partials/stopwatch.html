@@ -1,4 +1,5 @@
 <div class="stopwatch-wrapper">
+
     <div class="container">
 
             <div id="display">00:00:00</div>
@@ -16,6 +17,57 @@
                     <input type="number" disabled min="0" max="24" name="hours" title="Години" id="hours" placeholder="00">
                     <input type="number" disabled min="0" max="59" name="minutes" title="Хвилини" id="minutes" placeholder="00">
                 </div>
+                <ul class="weak-strike">
+                    <li>
+                        <label for="day0">
+                            Нд
+                        </label>
+                        <input required class="weakday weak-strike-day" type="radio" value="0" name="weakday" id="day0">
+
+                    </li>
+                    <li>
+                        <label for="day1">
+                            Пн
+                        </label>
+                        <input required class="weakday weak-strike-day" type="radio" value="1" name="weakday" id="day1">
+
+                    </li>
+                    <li>
+                        <label for="day2">
+                            Вт
+                        </label>
+                        <input required class="weakday weak-strike-day" type="radio" value="2" name="weakday" id="day2">
+
+                    </li>
+                    <li>
+                        <label for="day3">
+                            Ср
+                        </label>
+                        <input required class="weakday weak-strike-day" type="radio" value="3" name="weakday" id="day3">
+
+                    </li>
+                    <li>
+                        <label for="day4">
+                            Чт
+                        </label>
+                        <input required class="weakday weak-strike-day" type="radio" value="4" name="weakday" id="day4">
+
+                    </li>
+                    <li>
+                        <label for="day5">
+                            Пт
+                        </label>
+                        <input required class="weakday weak-strike-day" type="radio" value="5" name="weakday" id="day5">
+
+                    </li>
+                    <li>
+                        <label for="day6">
+                            Сб
+                        </label>
+                        <input required class="weakday weak-strike-day" type="radio" value="6" name="weakday" id="day6">
+
+                    </li>
+                </ul>
                 <div class="timer-btns">
                     <button class="add-book-close" title="Закрити">
                         <svg width="20" height="20">

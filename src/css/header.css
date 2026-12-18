@@ -123,11 +123,22 @@
     font-size: 15px;
     color: #fff;
   }
+    
   .header-buttons .add-book{
     width: fit-content;
     border-radius: 999px;
     padding: 0 10px;
+    transition: background 250ms linear, transform 250ms linear;
   }
+    .add-book:hover {
+      background: var(--accent-light);
+      transform: scale(101%);
+  
+    }
+    .add-book.pulse{
+      background: var(--accent-light);
+      animation: pulse-btn 1s infinite ease-in-out;
+    }
   .nav-list{
     font-size: 16px;
     gap: 0 30px;
@@ -142,4 +153,16 @@
     color: var(--white);
     background: var(--text-light);
   }
+}
+
+@keyframes pulse-btn {
+    0% {
+      transform: scale(100%);
+    }
+    50% {
+      transform: scale(101%);
+    }
+    100% {
+      transform: scale(100%);
+    }
 }

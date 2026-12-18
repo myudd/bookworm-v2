@@ -1,4 +1,4 @@
-import { defineConfig, normalizePath  } from 'vite';
+import { defineConfig, normalizePath, loadEnv  } from 'vite';
 import { glob } from 'glob';
 import injectHTML from 'vite-plugin-html-inject';
 import FullReload from 'vite-plugin-full-reload';

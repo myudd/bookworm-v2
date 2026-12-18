@@ -93,7 +93,13 @@
     color: var(--white);
     font-weight: 600;
 }
-@media screen and (max-width: 375px) {}
+@media screen and (max-width: 375px) {
+    
+    .time-plan td{
+        font-size: 11px;
+        padding: 5px;
+    }
+}
 
 @media screen and (min-width: 768px) {
     .analytic-block-name{

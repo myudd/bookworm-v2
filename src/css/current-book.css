@@ -8,7 +8,7 @@
 
 .current-progress{
     background: var(--background-dark);
-    width: 100%;
+    max-width: 100%;
     color: var(--text-unactive-dark);
 }
 .current{
@@ -74,6 +74,7 @@
 }
 
 .current-book-info {
+    display: flex;
     flex-wrap: wrap;
     align-content: flex-start;
     align-items: self-start;
@@ -83,12 +84,8 @@
     max-height: fit-content;
     z-index: 9998;
     margin-bottom: 30px;
-    display: none;
 }
 
-.current-book-info.active{
-    display: flex;
-}
 .current-slides-btns {
     width: 100%;
     position: absolute;
@@ -108,7 +105,44 @@
 
 }
 
+.book-for-now .current-prev-slide,
+.book-for-now .current-next-slide {
+    position: static;
+    margin: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    background: var(--background-dark);
+    border: 1px solid var(--border);
+    outline: none;
+    color: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
 
+.book-for-now .current-prev-slide::after,
+.book-for-now .current-next-slide::after {
+    content: none;
+    display: none;
+}
+
+.current-slides-btns .is-disabled {
+    opacity: 0.7;
+    background: var(--text-dark);
+}
+
+.current-slides-btns svg {
+    stroke: var(--white);
+    fill: none;
+    stroke-width: 2px;
+    width: 15px;
+    height: 15px;
+}
+
+.current-slides-btns .is-disabled svg {
+    stroke: var(--text-unactive-light);
+}
 .progress-block{
     display: flex;
     flex-wrap: wrap;
@@ -191,9 +225,17 @@
     font-size: 16px;
     color: var(--text-unactive-light);
 }
+.current-item.book-for-now .recomends-shelf{
+    flex-direction: column;
+    max-width: 100%;
+    max-height: calc((156px + 5px) * 11);
+    align-items: start;
+    justify-content: start;
+    flex-grow: 1;
+    gap: 10px 5px;
+}
 
 .current-book-info .current-cat {
-    background: var(--text-unactive-dark);
     color: var(--background-dark);
     padding: 4px 12px;
     font-weight: 700;
@@ -285,6 +327,19 @@
 }
 
 @media screen and (min-width: 768px) {
+    .current-slides-btns button {
+            width: 44px;
+            height: 44px;
+    }
+        .current-item.book-for-now .recomends-shelf {
+            flex-direction: row;
+            align-items: start;
+            justify-content: space-between;
+            flex-grow: 1;
+            gap: 10px 21px;
+            overflow-y: scroll;
+            max-height: 370px;
+        }
     .current-item.book-for-now{
         width: calc(100% - (352px + 16px));
     }

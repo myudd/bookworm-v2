@@ -1,44 +1,56 @@
 import { storage } from "./storage.js";
-import { Book } from "./add-new.js";
-import { getAllCurrents } from "./current.js";
-
+import {
+    setParams,
+    removeParams,
+    deleteBook,
+    addToQueue,
+    removeFromQueue,
+} from "./book.js";
+import {Book, renderBookItem} from "./book-class.js"
+import {makeActive, makeUnactive} from "./helpers.js"
+import { refs } from "./refs.js";
+import { recomendBooks, renderBooks } from "./render-functions.js";
+import { getBooks } from './new-book-storage.js';
+import { log } from "firebase/crashlytics";
+import { createBookRemote, updateBookRemote, fetchBooksRemote } from "./get-books-from-api.js";
+import { renderFullAnalytics, updInfoAnalytics } from "./analytic.js";
+import { updateAnalyticsCharts } from "./current-diagram.js";
 const iconsUrl = `${import.meta.env.BASE_URL}img/icons.svg`;
 
 
-export const queueList = document.querySelector('.collection-plans-list');
-
-export const shelf = document.querySelector('.full-collection');
-export const shelfMenu = document.querySelector('.menu-shelves-list');
-export const shelves = [
-    document.querySelector('.already-book-items'),
-    document.querySelector('.current-book-items'),
-    document.querySelector('.want-to-read-book-items'),
-    document.querySelector('.favorites-shelf')
-];
-export const allShelves = Array.from(shelf.querySelectorAll('.shelves-item'));
-
-export const listsWrap = document.querySelectorAll('.shelves-item');
-const actions = document.querySelector('.what-to-do');
 let activeBook = null; 
 
-const addActions = (book, card, item) => {
-    const inQueue = storage.queue.some((queue) => queue.title === book.title);
-    activeBook = { item: item, book: book, card: card };
+
+const addActions = async (card, item) => {
+    const books = await fetchBooksRemote();
+    const inQueue = books.filter(book => book.queue);    
+    activeBook = { item: item, card: card };
+    console.log(item);
+    
     const actionsMarkup = `
             <p class="current-item-name">
                 Що бажаєте зробити?
             </p>
-            <div class="menu__panel" data-title="${book.title}">
-                <p class="menu__title">${book.title}</p>
+            <ul class="menu__panel" data-title="${card.dataset.title}">
+
+                <li class="actions-preview">
+                    <p class="menu__title">${card.dataset.title}</p>
+                    <img class="actions-preview" 
+                    src="${item.imageLinks.thumbnail}" alt="${item.title}">
+                    <p class="pages-in-menu">Прочитано: <br>${item.currentPage ? item.currentPage : item.pages} з ${item.pages}</p>    
         
-                <button class="menu__item menu__item--add" type="button" data-action="queue-add" ${inQueue ? "disabled" : ""} >
+
+                </li>
+                <li class="actions-btns">
+                    <button class="menu__item menu__item--add" type="button"
+                    data-action="queue-add" ${inQueue.find(b => b.id === item.id) ? "disabled" : ""} >
                     <svg class="icon">
                         <use href="${iconsUrl}#icon-plus" />
                     </svg>Додати в чергу
                 </button>
         
                 <button class="menu__item menu__item--unqueue" type="button" 
-                data-action="queue-remove" ${inQueue ? "" : "disabled"})}>
+                data-action="queue-remove" ${inQueue.find(b => b.id === item.id) ? "" : "disabled"})}>
                         
                 <svg class="icon">
                         <use href="${iconsUrl}#icon-minus" />
@@ -52,48 +64,41 @@ const addActions = (book, card, item) => {
                         <use href="${iconsUrl}#icon-trash" />
                     </svg>Видалити
                 </button>
-            </div>
+
+                </li>
+            </ul>
     `;
-    actions.querySelector('.menu').innerHTML = actionsMarkup;
+    refs.actions.querySelector('.menu').innerHTML = actionsMarkup;
     
 }
 const closeActions = () => {
-    actions.classList.remove('active');
-    activeBook = null; 
-    
+    makeUnactive(refs.actions);    
+    activeBook = null;
 };
 export const shelfSlider = async (event) => {
     
     let currentList = storage.getSlides('currentList') || 0;
+
     
-            allShelves.forEach((list, i) => {
+            refs.allShelves.forEach((list, i) => {
             
-            list.classList.remove('active');
-            shelfMenu.children[i].classList.remove('active')
             if (event) { 
                 if (list.dataset.shelf === event.target.dataset.shelf) {
                     currentList = i;
                 }
                 
             }
-        }) 
-        
-    allShelves[currentList].classList.add('active');
-    shelfMenu.children[currentList].classList.add('active');
+        })         
+    makeActive(refs.allShelves, currentList);
+    makeActive(refs.shelfMenu.children, currentList);
     storage.setSlides(currentList, 'currentList');
 }
-export const targetShelf = (key) => {
-    
-    return shelves.find(elem => elem.classList.value.includes(key));
-    
-    
-}
 
-actions.addEventListener('click', (event) => {
-            if (event.target === actions || event.target.classList.contains('container')) {
-                closeActions();
-                
-            }
+export async function doAction(event) {
+     if (event.target === refs.actions || event.target.classList.contains('container')) {
+         closeActions();
+            
+    }    
             const btn = event.target.closest('[data-action]');
             if (!btn) {
                 return;
@@ -106,89 +111,94 @@ actions.addEventListener('click', (event) => {
             if (activeBook) {
                 const item = activeBook.item,
                     card = activeBook.card;
-                    
-                
                 switch (btn.dataset.action) {
                     case 'queue-add':
-                        item.addToQueue(item);
+                        await addToQueue(item);
                         break;
                     case 'queue-remove':
-                        item.removeFromQueue(item);
+                        await removeFromQueue(item);
                         break;
                     case 'delete':
                         if (confirm('Видалити книжку?'))
-                        item.deleteBook(item, card);
+                        deleteBook(card);
                         break;
                 }
             }
     closeActions();
-})
+ }
 
-export const booksActions = (event) => {
-    if (event.target.closest('.menu-shelves-item')) {
-        shelfSlider(event);
-    }
-
-    if (event.target.closest('.collection-plans-item')) {
-        
-        const card = event.target.closest('.collection-plans-item');
-        
-        storage.queue.map((book) => {
-            if (book.title === card.dataset.title) {
-                actions.classList.add('active');
-                const item = new Book(book);
-                addActions(book, card, item);
-                
-            }
-        })
-    }
-    if (event.target.closest('.book-item')) {
+export async function booksDefined(event) {
+    
+   if (event.target.closest('.book-item')) {
         const card = event.target.closest('.book-item');
-        storage.books.map((book) => {
-
+        const books = await getBooks();
         
-            if (book.title === card.dataset.title) {
-                const item = new Book(book);
-                
-                if (event.type === "click") {
+       const currents = books?.filter(book => book.current)
+       
+       if (currents.length === 0 && recomendBooks) {
+            const rec = recomendBooks.find((book) => book.id === card.dataset.id);
+            if (rec && !books.some((book) => book.id === rec.id)) {
+                if (event.type !== 'click' || event.target.closest('.book-heart, .book-clock')) return;
+
+                if (confirm(`Додати «${rec.title}» на полицю?`)) {
+                    await createBookRemote(rec);
+                    let done = false;
+                    let currentPage = 0;
+                    if (confirm(`Ви уже завершили цю книгу?`)) {
+                        done = true;
+                        currentPage = rec.pages;
+                    }
+
+                    await updateBookRemote({id: rec.id, done: done, currentPage: currentPage})
+                    
+                    await updateAnalyticsCharts();
+                    await renderFullAnalytics();
+                    await updInfoAnalytics();
+                    card.remove();
+                    await renderBooks();
+                }
+                return;
+            }
+        }
+       
+        books.map(async (book) => {
+            if (book.id === card.dataset.id) {
+               if (event.type === "click") {
                     if (event.target.closest('.book-heart') || event.target.closest('.book-clock')) {
                         return;
-                    } else {
-                        addActions(book, card, item);
-                        actions.classList.add('active');
+                    } else {                        
+                        await addActions(card, book);
+                        makeActive(refs.actions)
                     }
                     
                 
                 } else if (event.type === "change") {
-                    
                     if (event.target.closest('.book-heart')) {
                         if (event.target.closest('.heart-check').checked === true) {
-                            item.setParams(item, card,
-                                targetShelf('fav'),
-                                'favorite', 'favorites', 'isFavorite'
+                            
+                            await setParams(book, card,
+                                refs.targetShelf('fav'),
+                                'favorite', 'favorites', 'favorite'
                             )
                             
                         } else if (event.target.closest('.heart-check').checked === false) {
-                            item.removeParams(item, card,
-                                targetShelf('fav'),
-                                'favorite', 'favorites', 'isFavorite'
+                            await removeParams(book, card,
+                                refs.targetShelf('fav'),
+                                'favorite', 'favorites', 'favorite'
                             )
                             
                         }
-                    } else if (event.target.closest('.book-clock')) {
+                        } else if (event.target.closest('.book-clock')) {
                         if (event.target.closest('.clock-check').checked === true) {
-                            book.currentPage = 0;
-                            book.percent = 0;
-                            storage.update(book);
-                            const current = new Book(book);
-                            current.setParams(current, card,
-                                targetShelf('current'),
-                                'current', 'currents', 'is-current'
+                            
+                            await setParams(book, card,
+                                refs.targetShelf('current'),
+                                'current', 'currents', 'current'
                             )
                         } else if (event.target.closest('.clock-check').checked === false) {
-                            item.removeParams(item, card,
-                                targetShelf('current'),
-                                'current', 'currents', 'is-current'
+                            await removeParams(book, card,
+                                refs.targetShelf('current'),
+                                'current', 'currents', 'current'
                             );
 
                         }
@@ -198,23 +208,5 @@ export const booksActions = (event) => {
                 }
             }
         })
-    }    
+    }   
 }
-shelf.addEventListener('click', (event) => {
-    
-    booksActions(event);
-    
-        
-    
-})
-
-queueList.addEventListener('click', (event) => {
-    
-    booksActions(event);
-        
-    
-})
-shelf.addEventListener('change', (event) => {
-    
-    booksActions(event);
-})

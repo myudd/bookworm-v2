@@ -2,7 +2,6 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Book:worm</title>
     <meta name="description" content="Книжковий трекер, що працює через localStorage.">
@@ -17,8 +16,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
       href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,200..900;1,7..72,200..900&family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap"
-      rel="stylesheet">.
+      rel="stylesheet">
 
+      <link rel="icon" type="image/ico" href="public/favicon.ico" />
       <link rel="apple-touch-icon" sizes="180x180" href="public/apple-touch-icon.png">
       <link rel="icon" type="image/png" sizes="32x32" href="public/favicon-32x32.png">
       <link rel="icon" type="image/png" sizes="16x16" href="public/favicon-16x16.png">
@@ -31,32 +31,38 @@
           <use href="./img/icons.svg#icon-clock"></use>
         </svg>
       </button>
-      
-      <main>
-        <ul class="main-slides">
-          <li class="main-slide-item" data-slide-name="Огляд">           
-            <load src="./partials/current-book.html" />
-          </li>
-          <li class="main-slide-item" data-slide-name="Читаю">
-            <load src="./partials/reading.html" />
-          </li>
-          <li class="main-slide-item" data-slide-name="Мої полиці">
-            <load src="./partials/full-collection.html" />
-          </li>
-          <li class="main-slide-item" data-slide-name="Аналітика">
-            <load src="./partials/analytics.html" />
-          </li>
-        </ul>
+        <div id="timeContinue">00:00:00</div>
+
+      <main class="swiper main-swiper">
+
+          <ul class="main-slides swiper-wrapper">
+            <li class="swiper-slide main-slide-item" data-slide-name="Огляд">
+              <load src="./partials/current-book.html" />
+            </li>
+            <li class="swiper-slide main-slide-item" data-slide-name="Читаю">
+              <load src="./partials/reading.html" />
+            </li>
+            <li class="swiper-slide main-slide-item" data-slide-name="Мої полиці">
+              <load src="./partials/full-collection.html" />
+            </li>
+            <li class="swiper-slide main-slide-item" data-slide-name="Аналітика">
+              <load src="./partials/analytics.html" />
+            </li>
+          </ul>
+
       </main>
       
-      <load src="./partials/add-new.html" />
+      
+    </div>
+    <load src="./partials/footer.html" />
+    
+    <load src="./partials/add-new.html" />
       <load src="./partials/what-to-do.html" />
       <load src="./partials/targets-form.html" />
       <load src="./partials/stopwatch.html" />
       <load src="./partials/notes.html" />
       <load src="./partials/progress-form.html" />
-    </div>
-    <load src="./partials/footer.html" />
+
     <script type="module" src="./main.js"></script>
   </body>
 </html>

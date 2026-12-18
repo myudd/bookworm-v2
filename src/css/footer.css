@@ -13,23 +13,51 @@
   align-items: center;
   justify-content: space-between;
 }
-.footer-nav-item{
-  width: 10px;
-  height: 10px;
-  background: var(--footer-nav);
-  border-radius: 999px;
-  cursor: pointer;
-}
-.footer-nav-item.current {
-  width: 28px;
-  background: var(--background-dark);
-}
-.footer-nav{
+.footer .footer-nav {
+  position: static;
   display: flex;
-  gap: 34px;
-  justify-content: center;
   align-items: center;
+  gap: 24px;
+  width: fit-content;
+  transform: none;
 }
+
+.footer .footer-prev-slide,
+.footer .footer-next-slide {
+  position: static;
+  margin: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  background: var(--background-dark);
+  border: 1px solid var(--border);
+  outline: none;
+  color: transparent;
+}
+
+.footer .footer-prev-slide::after,
+.footer .footer-next-slide::after {
+  content: none;
+  display: none;
+}
+.footer-dot {
+  min-width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #cfc5ad;
+  opacity: 1;
+  cursor: pointer;
+  outline: none;
+  border: none;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.footer-dot.footer-dot--active-main {
+  min-width: 26px;
+  border-radius: 999px;
+  background: #1f4d3a;
+}
+
 .current-page{
   font-weight: 700;
   font-size: 12px;
@@ -40,31 +68,22 @@
   color: var(--text-unactive-light);
   margin-left: 12px;
 }
-
-.footer-slides-btns button,
-.current-slides-btns button{
-  stroke: var(--text-light);
-  fill: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  background: var(--white);
+.footer-slides-btns {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  stroke-width: 3px;
-  overflow: hidden;
-
+  gap: 12px;
 }
-.footer-slides-btns button:last-child,
-.current-slides-btns button:last-child{
-  background: var(--background-dark);
-  stroke: var(--text-dark);
+.footer-slides-btns .is-disabled{
+  opacity: 0.7;
+  background: var(--text-dark);
 }
-.footer-slides-btns button:last-child,
-.current-slides-btns button:last-child{
-  background: var(--background-dark);
+.footer-slides-btns svg {
+  stroke: var(--white);
+  stroke-width: 2px;
+  width: 15px;
+  height: 15px;
+}
+.footer-slides-btns .is-disabled svg {
+  stroke: var(--text-unactive-light);
 }
 
 @media screen and (min-width: 768px) {

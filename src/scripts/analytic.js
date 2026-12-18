@@ -1,112 +1,199 @@
 import { storage } from "./storage"
-import { slider, uploadCurrentSlides } from "./main-slider";
 import { log10 } from "chart.js/helpers";
+import { refs } from "./refs.js";
+import {
+    getTargetRemote,
+    getReadingLogRemote,
+    addReadingTimeRemote,
+    getDateKey
+} from "./user-info.js"
+import { fetchBooksRemote } from "./get-books-from-api.js";
+
 let totalPages = 0,
     speedForHour = 0,
     avgRate = 0,
     done = 0,
     remain = 0,
     rateCounter = 1;
-const planTable = document.querySelector('.time-plan');
-storage.books.map((
-    book => {
-        if (book.currentPage) {
-            totalPages += +book.currentPage;
+
+
+let target;
+
+
+export function hasReadingOnDate(allTime, date) {
+    const key = getDateKey(date);
+    const entry = allTime.find((item) => item.date === key);
+    return !!entry && entry.seconds > 0;
+}
+
+
+export function getTotalTime(timeLog) {
+    return timeLog.reduce((sum, item) => sum + item.seconds, 0);
+}
+
+export function getTodayTimelog(allTime) {
+    const todayKey = getDateKey();
+    const today = allTime.find((item) => item.date === todayKey);
+    
+    return { today: today ? today.seconds : 0, todayKey };
+}
+export function isStrike(allTime) {
+    let strike = 0;
+    const day = new Date();
+
+    if (!hasReadingOnDate(allTime, day)) {
+        day.setDate(day.getDate() - 1);
+    }
+    while (allTime.some((log) => log.date === getDateKey(day) && log.seconds > 0)) {
+        strike++;
+        day.setDate(day.getDate() - 1);
+    }
+    return strike;
+}
+
+export function getCurrentWeekDates() {
+    const today = new Date();
+    const todayDay = today.getDay();
+    const mondayOffset = todayDay === 0 ? -6 : 1 - todayDay;
+    const monday = new Date(today);
+    monday.setDate(today.getDate() + mondayOffset);
+
+    const weekDates = [];
+    for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        weekDates.push(d);
+    }
+    return weekDates;
+}
+
+function formatSeconds(totalTime) {
+    if (totalTime > 3600) {
+        return `${Math.floor(totalTime / 3600)} год. 
+        ${Math.floor((totalTime % 3600) / 60)} хв.`;
+    }
+    if (totalTime > 60) {
+        return `${Math.floor(totalTime / 60)} хв.`;
+    }
+    return `${totalTime} c.`;
+}
+
+function strikeLabel(strike) {
+    if (strike === 1) {
+        return `${strike} день`;
+    }
+        
+    if (strike >= 2 && strike <= 4){
+        return `${strike} дні`
+    };
+    return `${strike} днів`;
+}
+
+export async function renderReadingStats() {
+    const allTime = await getReadingLogRemote()
+
+
+    const totalTime = allTime.reduce((acc, t) => acc + (+t.seconds || 0), 0);
+    refs.avgTimeItem.textContent = formatSeconds(totalTime);
+
+    const { today } = getTodayTimelog(allTime);
+    const todayTimeText = today > 0 ? formatSeconds(today) : '0 хв.';
+
+    const hasRead = hasReadingOnDate(allTime, new Date());
+    
+    refs.currentStrikeComment.textContent = hasRead
+        ? `Вау! Сьогодні Ви читали протягом ${todayTimeText}`
+        : "Сьогодні ще не читали.";
+
+    const strike = isStrike(allTime);
+    refs.currentStrike.textContent = strikeLabel(strike);
+}
+
+export async function readedOrNot() {
+    const allTime = await getReadingLogRemote();
+
+
+    const weekDates = getCurrentWeekDates();
+
+    refs.fullWeek.forEach((el) => el.classList.remove('done'));
+    Array.from(refs.stopwatchForm.elements.weakday).forEach((el) => el.classList.remove('done'));
+
+    weekDates.forEach((date) => {
+        const weekdayNum = date.getDay();        
+        if (hasReadingOnDate(allTime, date)) {
+            
+            if (refs.fullWeek[weekdayNum]) {
+                refs.fullWeek[weekdayNum].classList.add('done');
+                refs.stopwatchForm.elements.weakday[weekdayNum].classList.add('done');
+
+            }
         }
+    });
+}
+
+export async function updInfoAnalytics() {
+    const target = await getTargetRemote();
+    const books = await fetchBooksRemote();
+    
+    let totalPages = 0,
+        avgRate = 0,
+        done = 0,
+        rateCounter = 0;
+
+    books.forEach((book) => {
+        if (book.currentPage) totalPages += +book.currentPage;
         if (book.rating) {
             avgRate += +book.rating;
-            rateCounter++
-        };
-        if (book.done) {
-            done++;
+            rateCounter++;
         }
-    }
-))
-avgRate = Math.round(avgRate / (rateCounter - 1)) || 0;
-document.querySelector('.total-year-pages').textContent = totalPages;
-document.querySelector('.avg-rate').textContent = avgRate;
+        if (book.done) done++;
+    });
 
-const totalTime = +storage.getTotalTime() > 3600 ? `${Math.floor(+storage.getTotalTime() / 3600)} год. ${Math.floor(+storage.getTotalTime() % 3600 / 60)} хв.` : `${+storage.getTotalTime() / 60} хв.` ;
-document.querySelector('.avg-speed').textContent = totalTime;
+    const remain = target.target ? target.target - done : 0;
+    avgRate = rateCounter > 0 ? Math.round(avgRate / rateCounter) : 0;
 
-
-let target = storage.target.target;
-remain = target ? target - done : 0;
-
-document.querySelector('.current-remain').textContent = remain;
-document.querySelector('.current-forecast').textContent = `Щоб встигнути, потрібно ${remain}`;
-document.querySelector('.current-remain-small').textContent = `${done} прочитано · ${remain} попереду` ;
-document.querySelector('.show-forecast').addEventListener('click', (event) => {
-       
-    slider(event);
-
-})
-
-
-
-const doneshelf = () => {
-    const doneList = document.querySelector('.current-done-vs-remain');
-    let markup = [];
-    storage.books.map((book, i) => {
-        if (book.done && book.pages < 300) {
-            markup.push(`<li class="current-done "></li>`);
-        } else if (book.done && book.pages > 300) {
-            markup.push(`<li class="current-done done-avg"></li>`);
-            
-        } else if (book.done && book.pages > 500) {
-            markup.push(`<li class="current-done done-big"></li>`);
-        } else {
-            markup.push(`<li class="current-done undone"></li>`);
-        }
-    })
-    
-    doneList.insertAdjacentHTML('beforeend', markup.join(""));
-    
+    refs.totalPagesItem.textContent = totalPages;
+    refs.avgRateItem.textContent = avgRate;
+    refs.currentRemain.textContent = remain;
+    refs.currentForecast.textContent = `Щоб встигнути, потрібно ${remain}`;
+    refs.currentRemainDetails.textContent = `${done} прочитано · ${remain} попереду`;
 }
-doneshelf();
 
-const dayStrike = storage.isStrike() > 0 && storage.isStrike() <= 1 ? `${storage.isStrike()} день` : storage.isStrike() >= 2 && storage.isStrike() <= 4 ? `${storage.isStrike()} дні` : storage.isStrike() >= 10 ? `${storage.isStrike()} дні` : `${storage.isStrike()} днів`;
-const todayTime =  storage.getTodayTime() > 3600 ? `${Math.floor(storage.getTodayTime() / 3600)} год. ${Math.floor(storage.getTodayTime() % 3600 / 60)} хв.` : storage.getTodayTime() > 60 ? `${Math.floor(storage.getTodayTime() / 60)} хв. ${storage.getTodayTime() % 60} c.` : 0;
-
-const hasRead = storage.hasReadToday() ? `Вау! Сьогодні Ви читали протягом ${todayTime}` : "Сьогодні ще не читали.";
-document.querySelector('.current-strike').textContent = dayStrike;
-document.querySelector('.current-strike-comment').textContent = hasRead;
-
-const fullWeek = Array.from(document.querySelector('.weak-strike').children);
-export const readedOrNot = () => {
-    const logs = storage.getReadingLog();
-    const weekdays = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
-    const today = new Date().getDay();
-    const strikeDays = +storage.isStrike();
-    
-    logs.map((log) => {
-        
-        if (log.weekday === weekdays[today]) {
-
-            fullWeek[today].classList.add('done');
-            if (strikeDays > 0) {
-                for (let i = today; i > today - strikeDays && i >= 0; i--){  
-                    if (fullWeek[i]) {
-                        fullWeek[i].classList.add('done');
-                    }
-                }
-            } 
+export async function doneshelf() {
+    const books = await fetchBooksRemote();
+    refs.doneList.innerHTML = ''; 
+    const markup = [];
+    books.map((book) => {
+        if (book.done && book.pages < 300){
+            markup.push(`<li class="current-done"></li>`);
+        } else if (book.done && book.pages > 500){
+            markup.push(`<li class="current-done done-big"></li>`)
         }
-        
-    })
+        else if (book.done && book.pages > 300) {
+
+            markup.push(`<li class="current-done done-avg"></li>`)
+        }            
+        else {
+             markup.push(`<li class="current-done undone"></li>`);
+        };
+    });
+
+
+    refs.doneList.insertAdjacentHTML('beforeend', markup.join(''));
 }
 
 
 
 let dayTime = "";
 
-const rythmOfReading = () => {
-    const todayTime = storage.getReadingLog();
+export const rythmOfReading = async() => {
+    const allTime = await getReadingLogRemote();
+
     let timeIndex = 1;
     let exactDay = 0;
     let counterTime = 0;
     let favTime = [];
-    todayTime.map(day => {
+    allTime.map(day => {
         if (day.exactHour >= 5 && day.exactHour <= 10) {
             timeIndex = 1;
             
@@ -120,16 +207,17 @@ const rythmOfReading = () => {
             timeIndex = 4;
         }
         exactDay = day.weekdayNum;
+
         favTime.push(day.exactHour);
-        const fullTable = planTable.querySelectorAll('tr');
+        const fullTable = refs.planTable.querySelectorAll('tr');
 
         for (let i = 0; i < 8; i++){
 
             
-            if (i === exactDay) {
-                const rows = fullTable[timeIndex].children;
+            if (i === +exactDay) {
                 
-                const minutes = +day.seconds / 60;
+                const rows = fullTable[timeIndex].children;
+                const minutes = Math.floor(+day.seconds / 60);
 
                 rows[i + 1].textContent = minutes;
                 
@@ -153,7 +241,6 @@ const rythmOfReading = () => {
     for (let i = 0; i < favTime.length; i++) { 
         for (let j = 0; j < favTime.length; j++) { 
             if (i !== j) { 
-
                 if (favTime[i] === favTime[j]) { 
                     counterTime = favTime[i];
                     
@@ -165,7 +252,6 @@ const rythmOfReading = () => {
             break;
         }
     }
-    
     
     switch (timeIndex) {
         case 4:
@@ -185,7 +271,15 @@ const rythmOfReading = () => {
             dayTime = "Схоже, Ви ще не додавали час читання"
             break;
     }
+    refs.currentWeekTableText.textContent = dayTime;
     
 }
-rythmOfReading()
-document.querySelector('.current-week-analytics-description').textContent = dayTime;
+export async function renderFullAnalytics() {
+    await Promise.all([
+        renderReadingStats(),
+        readedOrNot(),
+        updInfoAnalytics(),
+        doneshelf(),
+        rythmOfReading(),
+    ]);
+}

@@ -4,7 +4,7 @@
     background: rgba(26, 36, 32, 0.45);
     color: var(--text-dark);
     width: 100%;
-    height: 100vh;
+    height: 100%;
     left: 0;
     z-index: 9999;
     top: 0;
@@ -18,6 +18,13 @@
     width: 100%;
     height: 100%;
 }
+.what-to-do.active,
+.form-add-new.active,
+.targets.active,
+.stopwatch-wrapper.active{
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
 .targets{
     display: none;
     position: fixed;
@@ -25,7 +32,7 @@
     background: rgba(31, 77, 58, .9);
     color: var(--text-light);
     width: 100%;
-    height: 100vh;
+    height: 100%;
     z-index: 9999;
     left: 0;
     top: 0;
@@ -59,7 +66,7 @@
 .stopwatch-form{
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 18px;
     justify-content: center;
     align-items: center;
 }
@@ -74,7 +81,7 @@
     background: rgba(26, 36, 32, 0.45);
     color: var(--text-light);
     width: 100%;
-    height: 100vh;
+    height: 100%;
     left: 0;
     top: 0;
     z-index: 10000;
@@ -146,6 +153,7 @@
     background: var(--background-dark);
     padding: 30px;
     border-radius: 16px;
+    min-width: 80%;
 }
 
 .icon {
@@ -188,8 +196,44 @@
 
 .menu__title {
     margin: 0 14px 8px;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-dark);
+    text-align: center;
+}
+.actions-preview{
+    min-width: 40%;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+}
+.pages-in-menu{
+    margin-top: 10px;
+    width: 100%;
+    line-height: 1.5;
+    text-align: center;
+    font-style: italic;
+}
+.actions-btns{
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+}
+.actions-btns button{
+    transition: background 250ms linear, color 250ms linear;
+}
+.actions-btns button:hover{
+    background: var(--text-dark);
+    color: var(--background-dark);
+    stroke: var(--background-dark);
+}
+.actions-btns button:hover svg{
+    stroke: var(--background-dark);
+}
+img.actions-preview{
+    border-radius: 16px;
+    max-width: 132px;
 }
 .menu__item {
     display: flex;
@@ -204,13 +248,18 @@
     font-size: 15px;
     font-weight: 600;
     color: var(--text-dark);
+    border: 2px solid var(--text-dark);
     text-align: left;
     cursor: pointer;
 }
 .menu__item:disabled {
     opacity: 0.4;
 }
-
+.menu__panel{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
 .menu__item--danger,
 .menu__item--danger .icon {
     color: var(--accent-light);
@@ -274,15 +323,69 @@
     outline-offset: 2px;
 }
 
+
+.weakday{
+    appearance: none;
+}
+.stopwatch-form {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.stopwatch-form .weak-strike li{
+    position: relative;
+}
+.stopwatch-form .weak-strike{
+    gap: 16px;
+}
+.stopwatch-form .weak-strike label{
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translateX(-50%) translateY(-50%);
+    cursor: pointer;
+}
+.stopwatch-form .weak-strike-day{
+    transition: background 250ms linear;
+    width: 25px;
+    height: 25px;
+    line-height: 25px;
+}
+.stopwatch-form .weakday.done{
+    background: var(--background-dark);
+    outline: 3px solid var(--background-dark);
+    color: var(--text-dark);
+    
+}
+.stopwatch-form .weakday:checked {
+    background: #3C7A58;
+    outline: 3px solid #3C7A58;
+    color: var(--text-dark);
+}
+.stopwatch-form .weakday:disabled{
+    background: var(--text-unactive-dark);
+    outline: 3px solid var(--text-unactive-dark);
+    color: var(--text-unactive-light);
+    opacity: 0.5;
+}
+.stopwatch-form li:has(.weakday:checked) label,
+.stopwatch-form li:has(.weakday.done) label{
+    color: var(--text-dark);
+}
+
 @media screen and (min-width: 768px) {
     .minimize-timer, .done-timer, .stopwatch-wrapper .add-book-close{
         width: 44px;
         height: 44px;
     }
-    
+    .menu{
+        min-width: auto;
+    }
         .menu__panel {
-            width: 240px;
-            padding: 8px;
+            flex-direction: row;
+            width: 500px;
+            justify-content: center;
+            padding: 12px;
             border: 1px solid var(--border);
             border-radius: 16px;
             animation: menu-pop .16s ease-out;
@@ -295,6 +398,17 @@
         .menu__item {
             min-height: 44px;
         }
+                .stopwatch-form .weak-strike-day {
+                    width: 30px;
+                    height: 30px;
+                    line-height: 30px;
+                }
+}
+@media screen and (min-width: 1200px){
+    .menu__panel{
+        padding: 16px;
+        width: 600px;
+    }
 }
 
 @keyframes menu-up {

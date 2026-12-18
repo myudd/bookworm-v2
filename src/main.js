@@ -1,144 +1,246 @@
-import { booksAPI } from "./scripts/books-api.js";
-import { Book, queueWantto } from "./scripts/add-new.js";
+import {
+    getBooksFromSource,
+    defineSourceOnRender,
+    sourceChecker,
+    fetchBooksRemote,
+    updateBookRemote
+} from "./scripts/get-books-from-api.js";
+import {
+    setParams,
+    deleteBook
+} from "./scripts/book.js";
 import { storage } from "./scripts/storage.js";
-import { slider, totalSlides, uploadCurrentSlides, uploadCurrentBooks } from "./scripts/main-slider.js";
-import { shelfSlider, shelves,  queueList } from "./scripts/book-shelf.js";
-import { getAllCurrents } from "./scripts/current.js";
-import { genres } from "./scripts/current-diagram.js";
+import {swiper, updateCounter} from "./scripts/main-slider.js";
+import { shelfSlider, booksDefined, doAction } from "./scripts/book-shelf.js";
+import { renderCurrentBooks,renderLatest } from "./scripts/current.js";
 import * as targets from "./scripts/targets.js";
-import {readedOrNot,} from "./scripts/analytic.js";
-import {stopwatch, stopwatcher} from "./scripts/stopwatch.js";
-import { addDetails, modalAddNew, searchSuggestions  } from "./scripts/form-details.js";
-import { getBook, renderList, renderLatest } from "./scripts/notes.js";
+import {
+    readedOrNot,
+    rythmOfReading,
+    updInfoAnalytics,
+    doneshelf,
+    renderFullAnalytics
+} from "./scripts/analytic.js";
+import {stopwatch} from "./scripts/stopwatch.js";
+import {
+    addDetails,
+    renderSuggestions,
+    firstFormSearch,
+    searchRender
+} from "./scripts/form-details.js";
+import { 
+    getBook, 
+    renderNotesList, 
+    dateToFormat,
+    setNoteID,
+} from "./scripts/notes.js";
+import { error } from "izitoast";
+import { googleBooksApi } from "./scripts/book-google-api.js";
+import { openLibraryApi } from "./scripts/books-open-library-api.js";
+import {refs} from "./scripts/refs.js";
+import {getTargetRemote,
+setTargetRemote,
+getReadingLogRemote,
+    addReadingTimeRemote, getDateKey
+} from "./scripts/user-info.js"
+import { initAnalyticsCharts } from "./scripts/current-diagram.js";
 
+import iziToast from "izitoast";
+import "izitoast/dist/css/iziToast.min.css";
+import {
+    
+    renderBooks,
+    getQueueInfo,
+    renderRecomends
+} from "./scripts/render-functions.js";
+import { makeSuggestions } from "./scripts/form-details.js";
+import { ensureAuth } from './scripts/firebase-config.js';
+import {themeUpload,
+    showLoader,
+    makeActive,
+    firstVisit,
+    makeUnactive,
+    keyboardModal,
+    hideLoader} from "./scripts/helpers.js"
 
-const formNew = document.querySelector('.form-add-new');
-
-
+ensureAuth().then(() => {
+    renderBooks();
+});
 
 let request = "";
+const books = await fetchBooksRemote();
+firstVisit();
+themeUpload();
+updateCounter(swiper);
+swiper.on('slideChange', updateCounter);
+if (books) {
+    await shelfSlider();
+    await getQueueInfo(books);
 
-document.addEventListener('DOMContentLoaded', (event) => {
+    await renderFullAnalytics();
+    await renderCurrentBooks();
+    await initAnalyticsCharts();
     
-    if (!storage.target.target) {
-        document.querySelector('.targets').classList.add('active');
-    }
+}
 
-    shelves.forEach((elem) => {
-        if (elem.classList.value.includes('already')) {
-            storage.upload(elem);
-        } else if (elem.classList.value.includes('current')) {
-            storage.uploadCurrents(elem);
-        } else if (elem.classList.value.includes('want-to')) {
-            storage.uploadQueue(elem);
-        } else if (elem.classList.value.includes('fav')) {
-            storage.uploadFavs(elem);
-        }
-        
-        
-    })
+let book = null;
+
+
+document.addEventListener('click', async (event) => {
+
+    const act = event.target.dataset.noteActs;
     
-    storage.uploadQueue(queueList);
-    shelfSlider();
-    uploadCurrentSlides(storage.getSlides('slide'));
-    getAllCurrents();
-
-    const book = storage.currentList;
-    if (storage.currents.length > 0) uploadCurrentBooks(book);
-
-    if (+storage.getTheme() === 1) {
-        document.querySelector('.toggle').checked = true;
+    if (act === 'open' || act === 'add') {
+        
+        book = await getBook();        
+        if (!book) return;
     }
-    readedOrNot();
-})
 
+    if (act === 'open') {
+        makeActive(refs.listModal);
+        renderNotesList();
 
-document.querySelector('.user-analytics').addEventListener('click', (event) => {
-    document.querySelector('.targets').classList.toggle('active');
-})
+    }
 
-formNew.addEventListener('input', async (event) => {
-    const titleInput = formNew.elements.title;
-    let request = titleInput.value.trim().toLowerCase();
-    if (event.target === titleInput) {
-        if (request.length > 3) {
-            try {
-                let books = await booksAPI(request);
-                books = books.books;
-                books.map((book) => {
-                    try {
-                        const bookItem = new Book(book);
-                        if (bookItem.title) {
-                            bookItem.makeSuggestions(books, book);
-                        
-                        }
-                        
-                    } catch (error) {
-                        console.error(error);
-                    }
-                    
-                })
-                
-                
-                
-            } catch (error){
-                console.error(error)
-            }
-            
-            
-        }
-        if (request.length < 2) {
-            searchSuggestions.innerHTML = "";
+    if (act === 'add') {
+        makeUnactive(refs.listModal);
+
+        refs.noteForm.reset();
+        refs.counter.textContent = '0 / 1000';
+        refs.error.classList.remove('active');
+        refs.bookName.textContent = book.title;
+        refs.noteDate.textContent = dateToFormat(getDateKey());
+        makeActive(refs.formModal)
+        refs.textField.focus();
+    }
+
+    if (event.target.dataset.noteActs === "close" || act === 'close' || act === 'cancel' || event.target.classList.contains('note-modal')) {
+        makeUnactive(event.target.closest('.note-modal'));
+    }
+
+    if (event.target.classList.contains('note-delete')) {
+        if (event.target.dataset.confirm === 'true') {
+            const item = event.target.closest('.note-item');
+            updateBookRemote({id: book.id, notes: book.notes.filter(note => item.id === note.id)})
+            item.remove();
+            renderLatest(book.id);
+            refs.list.children.length === 0 ? makeActive(refs.empty) : "";
+        } else {
+            event.target.dataset.confirm = 'true';
+            event.target.textContent = 'Точно видалити?';
         }
     }
+
+    
+    if (event.target.closest('.recomends-shelf')) {
+        await booksDefined(event);
+    }
+});
+
+await renderLatest();
+
+refs.analyticBtn.addEventListener('click', (event) => {
+    makeActive(refs.targets);
 })
-modalAddNew.addEventListener('click', async (event) => {
+
+document.addEventListener('keydown', event => {
+    if (refs.targets.classList.contains('active')) {
+        keyboardModal({
+            event: event,
+            modal: refs.targets,
+            form: refs.targetForm,
+        })
+    } else if (refs.modalAddNew.classList.contains('active')) {
+        keyboardModal({
+            event: event,
+            modal: refs.modalAddNew,
+            form: refs.formNew,
+        })
+    } else if (refs.listModal.classList.contains('active')) {
+        keyboardModal({
+            event: event,
+            modal: refs.listModal,
+            form: refs.noteForm,
+        })
+    }else if (refs.formModal.classList.contains('active')) {
+        keyboardModal({
+            event: event,
+            modal: refs.formModal,
+            form: refs.noteForm,
+        })
+    } else if (refs.progressWrapper.classList.contains('active')) {
+        keyboardModal({
+            event: event,
+            modal: refs.progressWrapper,
+            form: refs.progressForm
+        })
+    }
+});
+
+
+refs.formNew.addEventListener('input', async (event) => {
+    try {
+        await firstFormSearch(event);
+    }
+    catch (error){
+        iziToast.error({position: "topRight", message: "Помилка при обробці."})
+    }
+})
+refs.modalAddNew.addEventListener('click', async (event) => {
     
     const li = event.target.closest('.search-book-item');
-    if (event.target == modalAddNew) { 
-        modalAddNew.classList.remove('active');
+    if (event.target == refs.modalAddNew) { 
+        makeUnactive(refs.modalAddNew);
     } else if (!li) {
         return;
     } 
     else {
-        request = li.dataset.title;
+        request = li.dataset.id;
         try {
-            const books = await booksAPI(request);
-            books.books.map((book) => {
-                try {
-                    const bookItem = new Book(book);
-                    if (book.title === request) {
-                        bookItem.addNew(book);
-                        
-                    }
-                }
-                catch (error) {
-                    console.error(error);
-                }
-            })
-         }
-        catch (error) {
-            console.error(error);
-            
+            searchRender(request);
+        } catch {
+            iziToast.error({position: "topRight", message: "Помилка при додаванні."})
+
         }
         
     }
 })
-document.querySelector('.add-book').addEventListener('click', (event) => {
-    modalAddNew.classList.toggle('active');
-    document.querySelector('.form-add-new').classList.toggle('active');
+refs.addBookBtn.addEventListener('click', (event) => {
+    makeActive(refs.formNew);
+    makeActive(refs.modalAddNew);    
 })
 
-document.querySelector('body').addEventListener('click', (event) => {
-    slider(event, storage.getSlides('slide'));
-    if (event.target.closest('.toggle')) {
-        storage.setTheme();
+refs.themeToggler.addEventListener('click', (event) => {
+    storage.setTheme();
+})
+
+refs.timerBtn.addEventListener('click', () => {
+    makeActive(refs.stopwatcher);
+})
+
+const isNoResults = (books) => {
+    
+    if (books.length === 0) {
+        throw new Error("Схоже, такої книжки не знайдено.");
+    } else {
+        hideLoader(refs.targetShelf('already'));
+    }
+}
+
+document.addEventListener('click', (event) => {
+    
+    if (refs.totalSlides[2].classList.contains('swiper-slide-active')) {
+        shelfSlider(event);
+        booksDefined(event);
+        doAction(event);
+    }
+    if (event.target === refs.forecastItem) {
+        swiper.swiper.slideTo(3);
+        
     }
 })
-
-document.querySelector('.main-timer').addEventListener('click', () => {
-    stopwatcher.classList.add('active')
+document.addEventListener('change', (event) => {
+    if (refs.totalSlides[2].classList.contains('swiper-slide-active')) {
+        booksDefined(event);
+    }
 })
-
-
-

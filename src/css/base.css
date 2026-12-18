@@ -78,8 +78,8 @@ html{
 body {
   display: flex;
   flex-direction: column;
-  min-width: 100vw;
   min-height: 100vh;
+  overflow-x: hidden;
   margin: 0;
   padding: 0;
   line-height: 1;
@@ -175,8 +175,22 @@ fieldset{
   right: -5%;
   z-index: 999;
 }
+#timeContinue{
+  position: absolute;
+  right: -5.5%;
+  margin-top: 50px;
+  font-size: 14px;
+  z-index: 999;
+  display: none;
+}
+#timeContinue.active{
+  display: block;
+}
 .main-slide-item{
   padding-bottom: 100px;
+}
+main{
+  flex-grow: 1;
 }
 @media screen and (min-width: 768px) {
   .btn-unactive-color{
