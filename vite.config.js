@@ -6,12 +6,14 @@ import SortCss from 'postcss-sort-media-queries';
 
 export default defineConfig(({ command }) => {
   return {
+    base: '/bookworm-v2/',
     define: {
       [command === 'serve' ? 'global' : '_global']: {},
     },
     root: 'src',
     build: {
       sourcemap: true,
+      
       rollupOptions: {
         input: glob.sync('./src/*.html').map(normalizePath),
         output: {
