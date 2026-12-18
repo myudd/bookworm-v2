@@ -172,7 +172,7 @@ fieldset{
   stroke-width: 3px;
   overflow: hidden;
   position: absolute;
-  right: -5%;
+  right: 0;
   z-index: 999;
 }
 #timeContinue{
@@ -198,6 +198,9 @@ main{
   }
   .current-item-name {
     font-size: 18px;
+  }
+  .main-timer{
+    right: -5%;
   }
   .form-btns button[type="reset"],
   .form-btns button[type="submit"],
