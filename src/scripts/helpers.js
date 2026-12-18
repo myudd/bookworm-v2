@@ -17,7 +17,7 @@ export async function firstVisit() {
         refs.addBookBtn.classList.add('pulse');
     }
     if (!target.target) {
-        makeActive(refs.targetForm)
+        makeActive(refs.targets)
     }
 }
 
