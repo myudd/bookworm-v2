@@ -193,11 +193,14 @@
 }
 
 .notes-empty {
+    display: none;
     margin: 24px 0;
     text-align: center;
     color: var(--text-unactive-light);
 }
-
+.notes-empty.active{
+    display: block;
+}
 .notes-latest-meta {
     font-size: 13px;
     color: var(--text-unactive-light);
@@ -210,7 +213,7 @@
 .note-modal {
     position: fixed;
     inset: 0;
-    z-index: 10;
+    z-index: 999;
     display: none;
     align-items: center;
     justify-content: center;

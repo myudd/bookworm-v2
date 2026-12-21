@@ -61,7 +61,7 @@ export const renderNotesList = async () => {
 
         }
         if (notes.length > 0) {
-            makeUnactive(refs.empty);
+            makeUnactive(refs.empty);            
             
             refs.noteDetailsDate.textContent = daysAgo(notes[notes.length - 1].date)
             refs.noteDetailsText.textContent = notes[notes.length - 1].text;
