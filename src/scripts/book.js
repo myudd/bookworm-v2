@@ -5,32 +5,46 @@ import { getQueueInfo,renderBooks } from "./render-functions.js";
 import { updateBookRemote, fetchBooksRemote } from "./get-books-from-api.js";
 import { log } from "firebase/crashlytics";
 import {Book, renderBookItem} from "./book-class.js"
+import { closeActions } from "./book-shelf.js";
 
 
 let suggestionsList = [];
 
 
-export async function deleteBook(elem) {
+export async function deleteBook(elem, event) {
         const id = elem.dataset.id;
-        try {
-            await deleteBookRemote(id); 
-        } catch (err) {
-                console.error('Не вдалось видалити книгу:', err);
-                return;
+        if (event.target.classList.contains('menu__item--danger')) {
+        if (event.target.dataset.confirm === 'true') {
+            const item = event.target.closest('.book-item');
+            try {
+                await deleteBookRemote(id); 
+            } catch (err) {
+                    console.error('Не вдалось видалити книгу:', err);
+                    return;
+            }
+            
+            
+            elem.remove();
+            const allBooks = document.querySelectorAll('.book-item');
+            allBooks.forEach((item) => {
+                if (item.dataset.id === id) {
+                    item.remove();
+                }
+            });
+            refs.collectionPlansItem.forEach((item) => {
+                if (item.dataset.id === id) {
+                    item.remove();
+                }
+            });
+            closeActions();
+            
+        } else {            
+            event.target.dataset.confirm = 'true';
+            event.target.textContent = 'Точно видалити?';
         }
         
-        elem.remove();
-        const allBooks = document.querySelectorAll('.book-item');
-        allBooks.forEach((item) => {
-            if (item.dataset.id === id) {
-                item.remove();
-            }
-        });
-        refs.collectionPlansItem.forEach((item) => {
-            if (item.dataset.id === id) {
-                item.remove();
-            }
-        });
+    }
+        
         //removeCurrent(id);
     }
 export async function setParams(

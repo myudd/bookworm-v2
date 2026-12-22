@@ -45,6 +45,7 @@ export const setNoteID = () => {
 
 export const renderNotesList = async () => {
     const current = await getBook();
+    if (!current) return;
     const books = await fetchBooksRemote();
     const currents = books.filter(book => book.current);
     const notes = current.notes || [];

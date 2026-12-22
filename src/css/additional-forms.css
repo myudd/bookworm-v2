@@ -25,6 +25,16 @@
     overflow: hidden;
     overscroll-behavior: contain;
 }
+.recomends-block {
+    position: relative;
+    min-height: 140px;
+    margin-top: 20px;
+}
+
+.recomends-shelf .book-heart,
+.recomends-shelf .book-clock {
+    display: none;
+}
 .targets{
     display: none;
     position: fixed;
@@ -50,6 +60,9 @@
     gap: 8px;
 }
 .book-clock:has(.clock-check.queue){
+    background: var(--accent-light);
+}
+body:has(.toggle:checked) .book-clock:has(.clock-check.queue){
     background: var(--accent-light);
 }
 .targets-form input{

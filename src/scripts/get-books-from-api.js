@@ -57,7 +57,7 @@ export const defineSourceOnRender = (books, foo, Book) => {
             }
     })
 }
-
+const placeholder = './public/img/placeholder.png'
 export function normalizeBookData(rawBook, sourceName) {
     if (sourceName === 'google') {
         return {
@@ -67,7 +67,8 @@ export function normalizeBookData(rawBook, sourceName) {
                 : (rawBook.authors || "Невідомий автор"),
             pages: +rawBook.pageCount || 0,
             imageLinks: {
-                thumbnail: protocolChange(rawBook.imageLinks?.thumbnail) || "",
+                thumbnail: protocolChange(rawBook.imageLinks?.thumbnail)
+                    || placeholder,
             },
             category: Array.isArray(rawBook.categories)
                 ? rawBook.categories.join(', ')
@@ -87,7 +88,7 @@ export function normalizeBookData(rawBook, sourceName) {
             imageLinks: {
                 thumbnail: rawBook.cover_i
                     ? `https://covers.openlibrary.org/b/id/${rawBook.cover_i}-M.jpg`
-                    : "",
+                    : placeholder,
             },
             category: Array.isArray(rawBook.subject)
                 ? rawBook.subject.slice(0, 3).join(', ')

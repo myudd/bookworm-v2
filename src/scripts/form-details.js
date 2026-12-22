@@ -131,7 +131,7 @@ export function renderSuggestions(list) {
                     data-title="${b.title}"
                     data-id="${itemId}"
                     data-category="${category}">
-                    <img alt="${b.title}" src="${b.imageLinks?.thumbnail || '' }">
+                    <img alt="${b.title}" src="${b.imageLinks?.thumbnail || './public/img/placeholder.png' }">
                     <p>${text.length > 70 ? text.slice(0, 70) + "[...]" : text}</p>
                 </li>`;
         }).join("");

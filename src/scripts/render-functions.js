@@ -12,6 +12,7 @@ import { log } from "firebase/crashlytics";
 import { getTargetRemote } from "./user-info.js";
 import { initAnalyticsCharts, updateAnalyticsCharts } from "./current-diagram.js";
 import { makeActive, makeUnactive, showLoader, hideLoader,  } from "./helpers.js";
+import { bookItemSkeleton, showSkeletonOverlay, hideSkeletonOverlay } from './skeleton.js';
 
 export const iconsUrl = `${import.meta.env.BASE_URL}img/icons.svg`;
 const limit = await getSearchLimit();
@@ -19,65 +20,57 @@ const limit = await getSearchLimit();
 
 
 export let recomendBooks = [];
+let recomendPool = [];
+
 export async function makeRecomends() {
-    const currentContainer = document.querySelector('.book-for-now');
-    
-    showLoader(currentContainer);
-    try {
-        const { source: source, params, sourceName } = openLibraryApi('language:ukr');
-        params.sort = 'readinglog';
-        params.lang = 'uk';
-        params.limit = 20;
-        params.fields = 'key,title,author_name,cover_i,number_of_pages_median,subject,first_publish_year,publisher,editions,editions.title';
-        const books = await getBooksFromSource(source, params, sourceName);
-        //if (books) hideLoader(currentContainer);
-        return books;
-        
-    } catch (error) {
-        iziToast.error({position: "topRight", message: `Render ${error.message}`})
-        hideLoader(currentContainer);
-        
-    }
+    const { source, params, sourceName } = openLibraryApi('language:ukr');
+    params.sort = 'readinglog';
+    params.lang = 'uk';
+    params.limit = 40;
+    params.fields = 'key,title,author_name,cover_i,number_of_pages_median,subject,first_publish_year,publisher,editions,editions.title';
+    const books = await getBooksFromSource(source, params, sourceName);
+    return books.data.docs.map((rec) => {
+        const edition = rec.editions?.docs[0];
+        const book = normalizeBookData(rec, 'openLibrary');
+        return {
+            ...book,
+            id: rec.key.replace('/works/', ''),
+            sourceName: 'openLibrary',
+            title: edition?.title || book.title,
+        };
+    });
 }
+
 export async function renderRecomends() {
-    const shelf = document.querySelector('.book-for-now');
-    const recomends = await makeRecomends();
-    
-    if (!recomends) return;
-    hideLoader(shelf);
-    if (shelf) {
-        const swiperElem = shelf.querySelector('.swiper-wrapper');
-        shelf.querySelector('h2').textContent = 'Популярні книги';
-        if (swiperElem) {
-            // currentSwipers.forEach(swiper => swiper.destroy(true,true))
-            swiperElem.remove();
-        }
-        
+    const block = document.querySelector('.recomends-block');
+    const shelf = block.querySelector('.recomends-shelf');
+    showSkeletonOverlay(block, bookItemSkeleton(6));
+    try {
+        const books = await fetchBooksRemote();
+        if (recomendPool.length === 0) recomendPool = await makeRecomends();
+        const ids = books.map((book) => book.id);
+        const titles = books.map((book) => book.title.toLowerCase());
+        recomendBooks = recomendPool
+            .filter((rec) => !ids.includes(rec.id) && !titles.includes(rec.title.toLowerCase()))
+            .slice(0, 10);
+        shelf.innerHTML = '';
+        recomendBooks.forEach((book) => renderBookItem(book, shelf));
+    } catch (error) {
+        iziToast.error({ position: "topRight", message: `Рекомендації: ${error.message}` });
     }
-        const ul = document.createElement('ul');
-        shelf.append(ul);
-        ul.classList.add('book-items', 'recomends-shelf', 'current-items')
-        recomendBooks = recomends.data.docs.map((rec) => {
-            const edition = rec.editions?.docs[0];
-            const book = normalizeBookData(rec, 'openLibrary');
-            return {
-                ...book,
-                id: rec.key.replace('/works/', ''),
-                sourceName: 'openLibrary',
-                title: edition?.title || book.title,
-            };
-        });
-    
-    recomendBooks.forEach((book) => renderBookItem(book, ul));
-
+    hideSkeletonOverlay(block);
 }
-
 export async function renderBooks() {
+    showSkeletonOverlay(refs.targetShelf('already'), bookItemSkeleton(6));
+    showSkeletonOverlay(refs.targetShelf('fav'), bookItemSkeleton(3));
+    showSkeletonOverlay(refs.targetShelf('current'), bookItemSkeleton(2));
+    showSkeletonOverlay(refs.queueList, bookItemSkeleton(3));
+    
         const books = await fetchBooksRemote();
        
         if (books.length > 0) {
-        refs.targetShelf('already').innerHTML = '';
-        refs.queueList.innerHTML = '';
+            refs.targetShelf('already').innerHTML = '';
+            refs.queueList.innerHTML = '';
             refs.targetShelf('fav').innerHTML = '';
             await updateAnalyticsCharts();
             
@@ -100,6 +93,7 @@ export async function renderBooks() {
         );
         
     }
+    renderRecomends();
 }
 export async function getQueueInfo(books) {
     if (books.length > 0) {

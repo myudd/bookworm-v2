@@ -12,7 +12,7 @@
     justify-content: center;
     gap: 12px 28px;
     max-height: calc((156px + 5px) * 2);
-    overflow-y: scroll;
+    overflow-y: auto;
 }
 .collection-item-highlight{
     margin-bottom: 10px;
@@ -39,8 +39,10 @@
     left: 0;
 }
 .book-item img{
-    width: 96px;
+    width: 100%;
     border-radius: 12px;
+    position: absolute;
+    bottom: 0;
 }
 .book-item:hover{
     background: var(--background-dark);
@@ -104,7 +106,7 @@
     counter-reset: rank-counter;
     margin-bottom: 13px;
     max-height: calc((20px + 13px) * 5);
-    overflow-y: scroll;
+    overflow-y: auto;
 }
 .collection-plans-item{
     position: relative;
@@ -184,6 +186,16 @@
 .collection-shelves{
     min-width: 100%;
 }
+body:has(.toggle:checked) .book-heart, 
+body:has(.toggle:checked) .book-clock{
+    background-color: var(--background-dark);
+
+}
+body:has(.toggle:checked) .book-clock:has(.clock-check:checked){
+    stroke: var(--text-unactive-dark);
+    background-color: var(--footer-dark);
+    
+}
 @media screen and (min-width: 768px) {
     .book-items {
         max-height: calc((176px + 10px) * 2);
@@ -244,7 +256,7 @@
         margin-bottom: 12px;
     }
     .book-item img{
-        width: 116px;
+        /* width: 116px; */
     }
 
 }

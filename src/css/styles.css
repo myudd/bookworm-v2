@@ -11,6 +11,7 @@
 @import url('./animations.css');
 @import url('./change-theme.css');
 @import url('./loader.css');
+@import url('./skeleton.css');
 
 /* Sections style */
 @import url('./header.css');

@@ -138,4 +138,5 @@ export const refs = {
     genresChart: document.getElementById('acquisitions-genres'),
     countsChart: document.getElementById('acquisitions-month'),
 
+    recomendModal: document.querySelector('.recomend-modal'),
 };

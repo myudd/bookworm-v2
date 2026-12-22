@@ -1,0 +1,158 @@
+.skeleton {
+    background: linear-gradient(90deg,
+            var(--sand) 25%,
+            var(--border) 37%,
+            var(--sand) 63%);
+    background-size: 400% 100%;
+    animation: skeleton-shimmer 1.4s ease infinite;
+    border-radius: 8px;
+}
+.page-skeleton {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    top: 79px;
+    flex-direction: column;
+    gap: 24px;
+    padding: 24px;
+    overflow: hidden;
+    background: var(--background-light);
+}
+
+.page-skeleton.active {
+    display: flex;
+}
+
+.skeleton-books-row {
+    display: flex;
+    gap: 16px;
+}
+
+@keyframes skeleton-shimmer {
+    0% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0 50%;
+    }
+}.skeleton-current-card {
+    display: flex;
+    gap: 20px;
+    padding: 24px;
+}
+
+.skeleton-cover {
+    width: 180px;
+    height: 260px;
+    flex-shrink: 0;
+}
+
+.skeleton-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.skeleton-badge {
+    width: 160px;
+    height: 22px;
+    border-radius: 999px;
+}
+
+.skeleton-title {
+    width: 70%;
+    height: 32px;
+}
+
+.skeleton-author {
+    width: 40%;
+    height: 18px;
+}
+
+.skeleton-progress-label {
+    width: 50%;
+    height: 16px;
+    margin-top: 8px;
+}
+
+.skeleton-progress-bar {
+    width: 100%;
+    height: 8px;
+    border-radius: 4px;
+}
+
+.skeleton-btn {
+    width: 160px;
+    height: 40px;
+    border-radius: 999px;
+    margin-top: 8px;
+}
+
+.skeleton-book-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 140px;
+}
+
+.skeleton-book-cover {
+    width: 140px;
+    height: 200px;
+}
+
+.skeleton-book-text {
+    width: 90%;
+    height: 14px;
+}
+
+.skeleton-forecast {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 20px;
+}
+
+.skeleton-forecast-label {
+    width: 140px;
+    height: 16px;
+}
+
+.skeleton-forecast-big {
+    width: 120px;
+    height: 36px;
+}
+
+.skeleton-forecast-small {
+    width: 180px;
+    height: 14px;
+}
+
+.skeleton-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: stretch;
+    background: var(--background-light);
+}
+
+.forecast-block,
+.book-for-now {
+    min-height: 140px;
+}
+
+body:has(.toggle:checked) .skeleton {
+    background: linear-gradient(90deg,
+            var(--sand) 25%,
+            var(--highlight-light) 37%,
+            var(--sand) 63%);
+    background-size: 400% 100%;
+}
+
+body:has(.toggle:checked) .skeleton-overlay {
+    background: var(--background-light);
+}

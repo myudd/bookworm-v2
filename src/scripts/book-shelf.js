@@ -9,6 +9,7 @@ import {
 import {Book, renderBookItem} from "./book-class.js"
 import {makeActive, makeUnactive} from "./helpers.js"
 import { refs } from "./refs.js";
+import { renderCurrentBooks } from "./current.js";
 import { recomendBooks, renderBooks } from "./render-functions.js";
 import { getBooks } from './new-book-storage.js';
 import { log } from "firebase/crashlytics";
@@ -25,7 +26,6 @@ const addActions = async (card, item) => {
     const books = await fetchBooksRemote();
     const inQueue = books.filter(book => book.queue);    
     activeBook = { item: item, card: card };
-    console.log(item);
     
     const actionsMarkup = `
             <p class="current-item-name">
@@ -71,7 +71,7 @@ const addActions = async (card, item) => {
     refs.actions.querySelector('.menu').innerHTML = actionsMarkup;
     
 }
-const closeActions = () => {
+export const closeActions = () => {
     makeUnactive(refs.actions);    
     activeBook = null;
 };
@@ -114,17 +114,19 @@ export async function doAction(event) {
                 switch (btn.dataset.action) {
                     case 'queue-add':
                         await addToQueue(item);
+                        closeActions();
                         break;
                     case 'queue-remove':
                         await removeFromQueue(item);
+                        closeActions();
                         break;
                     case 'delete':
-                        if (confirm('Видалити книжку?'))
-                        deleteBook(card);
+                        deleteBook(card, event);
+                        
                         break;
                 }
             }
-    closeActions();
+    // closeActions();
  }
 
 export async function booksDefined(event) {
@@ -132,34 +134,6 @@ export async function booksDefined(event) {
    if (event.target.closest('.book-item')) {
         const card = event.target.closest('.book-item');
         const books = await getBooks();
-        
-       const currents = books?.filter(book => book.current)
-       
-       if (currents.length === 0 && recomendBooks) {
-            const rec = recomendBooks.find((book) => book.id === card.dataset.id);
-            if (rec && !books.some((book) => book.id === rec.id)) {
-                if (event.type !== 'click' || event.target.closest('.book-heart, .book-clock')) return;
-
-                if (confirm(`Додати «${rec.title}» на полицю?`)) {
-                    await createBookRemote(rec);
-                    let done = false;
-                    let currentPage = 0;
-                    if (confirm(`Ви уже завершили цю книгу?`)) {
-                        done = true;
-                        currentPage = rec.pages;
-                    }
-
-                    await updateBookRemote({id: rec.id, done: done, currentPage: currentPage})
-                    
-                    await updateAnalyticsCharts();
-                    await renderFullAnalytics();
-                    await updInfoAnalytics();
-                    card.remove();
-                    await renderBooks();
-                }
-                return;
-            }
-        }
        
         books.map(async (book) => {
             if (book.id === card.dataset.id) {
@@ -210,3 +184,39 @@ export async function booksDefined(event) {
         })
     }   
 }
+
+let chosenRecomend = null;
+
+export const openRecomend = (event) => {
+    const card = event.target.closest('.book-item');
+    if (!card) return;
+    chosenRecomend = recomendBooks.find((book) => book.id === card.dataset.id);
+    refs.recomendModal.querySelector('.recomend-title').textContent = chosenRecomend.title;
+    refs.recomendModal.querySelector('.recomend-cover').src = chosenRecomend.imageLinks.thumbnail;
+    refs.recomendModal.querySelector('.recomend-info').textContent = `${chosenRecomend.authors}, ${chosenRecomend.pages} стор.`;
+    makeActive(refs.recomendModal);
+};
+
+refs.recomendModal.addEventListener('click', async (event) => {
+    const action = event.target.dataset.recomend;
+    if (event.target === refs.recomendModal || event.target.classList.contains('container') || action === 'cancel') {
+        makeUnactive(refs.recomendModal);
+    }
+    if (action === 'done' || action === 'reading') {
+        makeUnactive(refs.recomendModal);
+        const done = action === 'done';
+        await createBookRemote(chosenRecomend);
+        
+        await updateBookRemote({
+            id: chosenRecomend.id,
+            done: done,
+            current: !done,
+            currentPage: done ? chosenRecomend.pages : 0,
+            percent: done ? 100 : 0,
+        });
+        await renderBooks();
+        await renderCurrentBooks();
+        await renderFullAnalytics();
+        await updInfoAnalytics();
+    }
+});

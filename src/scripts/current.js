@@ -15,7 +15,7 @@ import { storage } from "./storage.js";
 import { getTargetRemote } from "./user-info.js";
 import { all } from "axios";
 import { renderNotesList } from "./notes.js";
-
+import { currentCardSkeleton, showSkeletonOverlay, forecastSkeleton, hideSkeletonOverlay } from './skeleton.js';
 const iconsUrl = `${import.meta.env.BASE_URL}img/icons.svg`;
 
 const palette = ['#E4EEE8', '#F6DDD2', '#F1D9A8', '#E6DEC9'];
@@ -23,6 +23,7 @@ function getRandomColor(colors) {
     return colors[Math.floor(Math.random() * colors.length)];
 }
 
+let currentBook = null;
 
 export const showProgress = (item) => {
     const currentContainers = document.querySelectorAll('.book-for-now');
@@ -65,19 +66,25 @@ export const removeCurrent = async (id) => {
         currentBook = currentBook < totalCurrents ? currentBook : 0;
 
     }
+    
     await renderCurrentBooks();
 }
 
 let currentSwipers = [];
 
 export async function renderCurrentBooks() {
+    const currentContainer = document.querySelectorAll('.book-for-now');
+    currentContainer.forEach((container) => {
+        showSkeletonOverlay(container, currentCardSkeleton());
+    });
+
+    
     const books = await fetchBooksRemote();
     const currentBooks = books.filter((b) => b.current);
-    const currentContainer = document.querySelectorAll('.book-for-now');
+
     if (currentBooks.length > 0) {
         currentContainer.forEach((container) => {
-
-
+            hideSkeletonOverlay(container);
 
             container.innerHTML = `<div class="swiper-wrapper"></div>`;
             const wrapper = container.querySelector('.swiper-wrapper');
@@ -141,7 +148,11 @@ export async function renderCurrentBooks() {
         initCurrentSwiper();
         
     } else {
-        await renderRecomends();
+        currentContainer.forEach((container) => {
+            hideSkeletonOverlay(container);
+            container.innerHTML = `<h2 class="current-item-name">Зараз читаю</h2>
+                <p class="current-empty">Поки що нічого не читаєте. Оберіть книгу серед популярних нижче</p>`;
+        });
         currentSwipers = [];
     }
 }
@@ -265,15 +276,19 @@ async function updateInfoForActiveSlide(swiper) {
 
 export async function renderLatest(id) {
     if (!id) return;
-
+    const forecastBlock = document.querySelector('.forecast-block');
+    showSkeletonOverlay(forecastBlock, forecastSkeleton());
     const books = await fetchBooksRemote();
     if (!books) return;
-    
+
     const current = books.find(book => book.id === id);
     if (!current) {
         console.error('Книгу за id не знайдено:', id);
         return;
     }
+
+    
+
     const done = books.filter(book => book.done);
     const currentCard = Array.from(document.querySelectorAll('.current-book-info'))
         .find(book => book.dataset.id === id);
@@ -317,6 +332,7 @@ export async function renderLatest(id) {
     refs.dateEndPrognose.textContent = `${futureDate}`;
     refs.dateAmount.textContent = prognoseMsg;
     refs.pagesPerDay.textContent = `${target.speed} сторінок/день`;
+    hideSkeletonOverlay(forecastBlock);
     await renderNotesList()
 
 };

@@ -11,7 +11,7 @@ import {
 } from "./scripts/book.js";
 import { storage } from "./scripts/storage.js";
 import {swiper, updateCounter} from "./scripts/main-slider.js";
-import { shelfSlider, booksDefined, doAction } from "./scripts/book-shelf.js";
+import { shelfSlider, booksDefined, doAction, openRecomend } from "./scripts/book-shelf.js";
 import { renderCurrentBooks,renderLatest } from "./scripts/current.js";
 import * as targets from "./scripts/targets.js";
 import {
@@ -55,34 +55,96 @@ import {
 } from "./scripts/render-functions.js";
 import { makeSuggestions } from "./scripts/form-details.js";
 import { ensureAuth } from './scripts/firebase-config.js';
-import {themeUpload,
+import {
+    themeUpload,
     showLoader,
     makeActive,
     firstVisit,
     makeUnactive,
     keyboardModal,
-    hideLoader} from "./scripts/helpers.js"
-
-ensureAuth().then(() => {
-    renderBooks();
-});
+    hideLoader
+} from "./scripts/helpers.js";
+import 'sync-skeleton/skeleton.css';
+import { hideSkeletonOverlay, showSkeletonOverlay } from "./scripts/skeleton.js";
 
 let request = "";
-const books = await fetchBooksRemote();
-firstVisit();
-themeUpload();
-updateCounter(swiper);
-swiper.on('slideChange', updateCounter);
-if (books) {
-    await shelfSlider();
-    await getQueueInfo(books);
 
-    await renderFullAnalytics();
-    await renderCurrentBooks();
-    await initAnalyticsCharts();
-    
+async function initApp() {
+    let books = null;
+
+    try {
+        await ensureAuth();
+        books = await fetchBooksRemote();
+    } catch (error) {
+        console.error('Помилка автентифікації/завантаження книг:', error);
+        iziToast.error({ position: "topRight", message: "Не вдалося завантажити дані." });
+        return;
+    }
+
+    try {
+        firstVisit();
+    } catch (error) {
+        console.error('firstVisit:', error);
+    }
+
+    try {
+        themeUpload();
+    } catch (error) {
+        console.error('themeUpload:', error);
+    }
+
+    try {
+        updateCounter(swiper);
+        swiper.on('slideChange', updateCounter);
+    } catch (error) {
+        console.error('updateCounter/swiper:', error);
+    }
+
+    if (!books) return;
+
+    try {
+        await shelfSlider();
+    } catch (error) {
+        console.error('shelfSlider:', error);
+    }
+
+    try {
+        await getQueueInfo(books);
+    } catch (error) {
+        console.error('getQueueInfo:', error);
+    }
+
+    try {
+        await renderBooks();
+    } catch (error) {
+        console.error('renderBooks:', error);
+    }
+
+    try {
+        await renderFullAnalytics();
+    } catch (error) {
+        console.error('renderFullAnalytics:', error);
+    }
+
+    try {
+        await renderCurrentBooks(); 
+    } catch (error) {
+        console.error('renderCurrentBooks:', error);
+    }
+
+    if (books) {
+        try {
+            await initAnalyticsCharts(books);
+        } catch (error) {
+            console.error('initAnalyticsCharts:', error);
+        }
+    }
 }
 
+initApp();
+initApp().finally(() => {
+    makeUnactive(document.querySelector('.page-skeleton'));
+});
 let book = null;
 
 
@@ -117,7 +179,6 @@ document.addEventListener('click', async (event) => {
     if (event.target.dataset.noteActs === "close" || act === 'close' || act === 'cancel' || event.target.classList.contains('note-modal')) {
         makeUnactive(event.target.closest('.note-modal'));
     }
-
     if (event.target.classList.contains('note-delete')) {
         if (event.target.dataset.confirm === 'true') {
             const item = event.target.closest('.note-item');
@@ -133,7 +194,7 @@ document.addEventListener('click', async (event) => {
 
     
     if (event.target.closest('.recomends-shelf')) {
-        await booksDefined(event);
+        openRecomend(event);
     }
 });
 

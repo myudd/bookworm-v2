@@ -57,14 +57,20 @@ const labelsByMonths = ['Січ', 'Лют', 'Бер', 'Кві', 'Тра', 'Че�
 let genresChart = null;
 let readedByMonthsChart = null;
 
-export async function initAnalyticsCharts() {
-  const books = await fetchBooksRemote();
+export async function initAnalyticsCharts(books) {
+  const oldGenres = Chart.getChart('acquisitions-genres');
+  if (oldGenres) oldGenres.destroy();
+
+  const oldMonths = Chart.getChart('acquisitions-month');
+  if (oldMonths) oldMonths.destroy();
+
+  
   const { labels, values } = genresCount(books);
   const valuesByMonths = getBooksbyMonths(books);
 
   const currentMonth = new Date().getMonth();
 
-  genresChart = new Chart(refs.genresChart, {
+  genresChart = new Chart (document.getElementById('acquisitions-genres'), {
     type: 'bar',
     data: {
       labels: labels,
@@ -147,7 +153,8 @@ export async function initAnalyticsCharts() {
       }
     }
   });
-  readedByMonthsChart = new Chart(refs.countsChart, {
+
+  readedByMonthsChart = new Chart(document.getElementById('acquisitions-month'), {
     type: 'bar',
     data: {
       labels: labelsByMonths,
