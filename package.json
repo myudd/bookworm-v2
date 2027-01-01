@@ -21,6 +21,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@lucasmogari/pagination": "^0.0.2",
     "axios": "^1.21.1",
     "chart.js": "^4.6.2",
     "firebase": "^13.5.0",

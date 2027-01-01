@@ -10,17 +10,24 @@ import {
     deleteDoc,
 } from 'firebase/firestore';
 
+let searchLimit = null;
 
-export async function getSearchLimit() {
-    const books = await fetchBooksRemote();
-    return books.length >= 10 ? books.length : 10;
+export function getSearchLimit() {
+    if (!searchLimit) {
+        searchLimit = (async () => {
+            const books = await fetchBooksRemote();
+            return books.length >= 10 ? books.length : 10;
+
+        })
+    }
+    return searchLimit;
 }
 
 export const protocolChange = (url) => {
     return url ? url.replace(/^http:\/\//, 'https://') : url;
 }
 
-const timeout = 10000;
+const timeout = 5000;
 
 
 export const getBooksFromSource = async (source, params, sourceName) => { 
@@ -29,7 +36,7 @@ export const getBooksFromSource = async (source, params, sourceName) => {
         source, 
         {
             params: params,
-            timeout: timeout,
+            // timeout: sourceName === 'openLibrary' ? 15000 : timeout,
         }
     ); return { data, source, sourceName }
     

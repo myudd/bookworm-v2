@@ -1,7 +1,7 @@
 
 import { getSearchLimit } from "./get-books-from-api";
 
-const limit = await getSearchLimit();
+const limit = getSearchLimit();
 
 const myApiKey = "AIzaSyAc0GicgzzpuouuAtIYrEtEW9t8fVYaC_k";
 export const googleBooksApi = (searchTerms) => {

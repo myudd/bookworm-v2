@@ -41,7 +41,8 @@ export class Book {
 export async function renderBookItem(book, shelf) {
     const b = new Book(book);
     let markup = "";
-    if (shelf === refs.queueList) {
+    if (shelf === refs.queueList) { 
+        
         const target = await getTargetRemote();
         const speed = +target.speed;        
         markup = `

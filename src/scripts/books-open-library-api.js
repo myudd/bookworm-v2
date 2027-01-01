@@ -1,6 +1,6 @@
 import { getSearchLimit } from "./get-books-from-api";
 
-const limit = await getSearchLimit();
+const limit = getSearchLimit();
 export const openLibraryApi = (searchTerms, ifID) => {
     let query = searchTerms;
     const formQueryIfID = () => {

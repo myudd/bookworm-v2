@@ -109,6 +109,9 @@ export const refs = {
 
     collectionPlansItem: document.querySelectorAll('.collection-plans-item'),
     planTable: document.querySelector('.time-plan'),
+    timeEditWrapper: document.querySelector('.time-edit-modal'),
+    timeEditForm: document.querySelector('.time-edit-form'),
+    timeEditText: document.querySelector('.time-edit'),
 
     totalPagesItem: document.querySelector('.total-year-pages'),
     avgRateItem: document.querySelector('.avg-rate'),
@@ -139,4 +142,6 @@ export const refs = {
     countsChart: document.getElementById('acquisitions-month'),
 
     recomendModal: document.querySelector('.recomend-modal'),
+
+
 };

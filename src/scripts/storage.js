@@ -8,7 +8,7 @@ export default class LocalStorage {
         this.currentItem = +localStorage.getItem('currentItem') || 0;
         this.target = JSON.parse(localStorage.getItem('target')) || {};
         this.theme = localStorage.getItem('theme') || 0;
-    
+        this.time = localStorage.getItem('time') || 0;
         
     }
 
@@ -30,6 +30,24 @@ export default class LocalStorage {
             this.theme = 0;
         }
         localStorage.setItem('theme', this.theme);
+    }
+    setTime(timer) {
+        localStorage.setItem('time', timer);
+    }
+    getTime() {
+        return localStorage.getItem('time');
+    }
+    setRecsSlide(slide) {
+        localStorage.setItem('recsSlide', slide)
+    }
+    getRecsSlide(){
+        return localStorage.getItem('recsSlide')
+    }
+    setCurrentRecsSlide(slide) {
+        localStorage.setItem('currentRecsSlide', slide)
+    }
+    getCurrentRecsSlide(){
+        return localStorage.getItem('currentRecsSlide')
     }
 }
 export const storage = new LocalStorage();

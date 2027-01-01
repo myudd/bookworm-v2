@@ -5,9 +5,12 @@ import {
     getTargetRemote,
     getReadingLogRemote,
     addReadingTimeRemote,
-    getDateKey
+    getDateKey,
+    setReadingTimeRemote,
+    getDateForWeekday
 } from "./user-info.js"
 import { fetchBooksRemote } from "./get-books-from-api.js";
+import { makeActive, makeUnactive } from "./helpers.js";
 
 let totalPages = 0,
     speedForHour = 0,
@@ -18,6 +21,13 @@ let totalPages = 0,
 
 
 let target;
+const weekdays = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+const timeVariants = {
+    1: { name: 'Ранок', hour: 8 },
+    2: { name: 'День', hour: 13},
+    3: { name: 'Вечір', hour: 18},
+    4: { name: 'Ніч', hour: 22},
+}
 
 
 export function hasReadingOnDate(allTime, date) {
@@ -189,10 +199,30 @@ let dayTime = "";
 export const rythmOfReading = async() => {
     const allTime = await getReadingLogRemote();
 
+    
+
+    const fullTable = refs.planTable.querySelectorAll('tr');
+
+    refs.planTable.querySelectorAll('td').forEach(td => {
+        td.classList.remove('deep', 'light', 'lighter', 'lightest')
+    })
+
+    for (let timeIndex = 1; timeIndex <= 4; timeIndex++){
+        const row = fullTable[timeIndex];
+        for (let weekdayNum = 0; weekdayNum < 7; weekdayNum++){
+            const cell = row.children[weekdayNum + 1];
+            cell.dataset.weekdayNum = weekdayNum;
+            cell.dataset.timeIndex = timeIndex;
+            delete cell.dataset.date;
+            delete cell.dataset.seconds;
+        }
+    }
+
     let timeIndex = 1;
     let exactDay = 0;
     let counterTime = 0;
     let favTime = [];
+
     allTime.map(day => {
         if (day.exactHour >= 5 && day.exactHour <= 10) {
             timeIndex = 1;
@@ -209,7 +239,6 @@ export const rythmOfReading = async() => {
         exactDay = day.weekdayNum;
 
         favTime.push(day.exactHour);
-        const fullTable = refs.planTable.querySelectorAll('tr');
 
         for (let i = 0; i < 8; i++){
 
@@ -220,6 +249,9 @@ export const rythmOfReading = async() => {
                 const minutes = Math.floor(+day.seconds / 60);
 
                 rows[i + 1].textContent = minutes;
+                rows[i + 1].dataset.date = day.date;
+                rows[i + 1].dataset.seconds = day.seconds;
+                rows[i + 1].dataset.exactHour = day.exactHour;
                 
                 if (minutes >= 90) {
                     rows[i+1].classList.add('deep')
@@ -274,6 +306,54 @@ export const rythmOfReading = async() => {
     refs.currentWeekTableText.textContent = dayTime;
     
 }
+
+let cellForEdit = null;
+function editTimeInTable(cell) {
+    const weekdayNum = +cell.dataset.weekdayNum;
+    const timeIndex = +cell.dataset.timeIndex;
+    const hasTime = cell.dataset.date !== undefined;
+    const date = hasTime ? cell.dataset.date : getDateKey(getDateForWeekday(weekdayNum));
+    const minutes = hasTime ? Math.floor(+cell.dataset.seconds / 60) : 0;
+    cellForEdit = { date, weekdayNum, timeIndex };
+    
+    refs.timeEditText = `${weekdays[weekdayNum]}, ${timeVariants[timeIndex].name}`;
+    refs.timeEditForm.elements.minutes.value = minutes;
+    makeActive(refs.timeEditWrapper);
+}
+
+refs.planTable.addEventListener('click', (event) => {
+    const cell = event.target.closest('td');
+    if (!cell ||
+        cell.dataset.weekdayNum === undefined) return;
+    if (cell.dataset.weekdayNum > new Date().getDay()) {
+        alert('Упс... Схоже, цей день в поточному тижні ще не настав.');
+        return;
+    }
+    editTimeInTable(cell);
+})
+
+refs.timeEditWrapper.addEventListener('click', (event) => {
+    if (event.target.dataset.noteActs !== 'cancel' &&
+        event.target.dataset.noteActs !== 'close' &&
+        event.target !== event.currentTarget
+    ) return;
+    refs.timeEditForm.reset();
+    makeUnactive(refs.timeEditWrapper)
+})
+
+refs.timeEditForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const minutes = +refs.timeEditForm.elements.minutes.value;
+    await setReadingTimeRemote({
+        date: cellForEdit.date,
+        weekdayNum: cellForEdit.weekdayNum,
+        exactHour: timeVariants[cellForEdit.timeIndex].hour,
+        minutes
+    })
+    makeUnactive(refs.timeEditWrapper);
+    await renderFullAnalytics();
+})
+
 export async function renderFullAnalytics() {
     await Promise.all([
         renderReadingStats(),

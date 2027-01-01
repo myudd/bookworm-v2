@@ -30,7 +30,7 @@ export async function getReadingLogRemote() {
     if (!snapshot.exists()) return [];
     return snapshot.data().readingLog || [];
 }
-function getDateForWeekday(day) {
+export function getDateForWeekday(day) {
     const today = new Date(); 
     const todayDay = today.getDay(); 
     const diff = day - todayDay;
@@ -70,6 +70,29 @@ export async function addReadingTimeRemote(seconds, day) {
     return timeLog;
 }
 
+export async function setReadingTimeRemote({date, weekdayNum, exactHour, minutes}) {
+    const user = await ensureAuth();
+    const docRef = getUserDocRef(user.uid);
+    const timeLog = await getReadingLogRemote();
+    const weekdays = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+    const seconds = Math.round(+minutes * 60);
+
+    let day = timeLog.find(day => day.date === date);
+    if (day) {
+        day.seconds = seconds;
+        day.exactHour = exactHour;
+    } else {
+        timeLog.push({
+            date,
+            weekday: weekdays[weekdayNum],
+            weekdayNum,
+            seconds,
+            exactHour
+        })
+    }
+    await setDoc(docRef, { readingLog: timeLog }, { merge: true });
+    return timeLog;
+}
 export function getDateKey(date = new Date()) {
     const d = date instanceof Date && !isNaN(date) ? date : new Date();
     const y = d.getFullYear();

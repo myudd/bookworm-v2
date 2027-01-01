@@ -1,0 +1,21 @@
+<div class="note-modal time-edit-modal">
+    <form class="note-form time-edit-form">
+        <div class="note-modal-info">
+            <div>
+                <h2 class="note-modal-title">Редагувати час читання</h2>
+                <p class="note-modal-sub time-edit"></p>
+            </div>
+            <button type="button" class="note-icon-btn" data-note-acts="close">×</button>
+        </div>
+
+        <div class="note-modal-body">
+            <label class="note-label" for="time-edit-minutes">Хвилин</label>
+            <input class="note-input" id="time-edit-minutes" name="minutes" type="number" min="0" max="1440" required>
+        </div>
+
+        <div class="note-modal-btns">
+            <button type="button" class="note-btn" data-note-acts="cancel">Скасувати</button>
+            <button type="submit" class="note-btn" data-note-acts="active">Зберегти</button>
+        </div>
+    </form>
+</div>

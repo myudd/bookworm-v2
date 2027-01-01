@@ -66,6 +66,7 @@ import {
 } from "./scripts/helpers.js";
 import 'sync-skeleton/skeleton.css';
 import { hideSkeletonOverlay, showSkeletonOverlay } from "./scripts/skeleton.js";
+import { log } from "firebase/crashlytics";
 
 let request = "";
 
@@ -133,15 +134,13 @@ async function initApp() {
     }
 
     if (books) {
-        try {
+        try {            
             await initAnalyticsCharts(books);
         } catch (error) {
             console.error('initAnalyticsCharts:', error);
         }
     }
 }
-
-initApp();
 initApp().finally(() => {
     makeUnactive(document.querySelector('.page-skeleton'));
 });
@@ -295,8 +294,8 @@ document.addEventListener('click', (event) => {
         booksDefined(event);
         doAction(event);
     }
-    if (event.target === refs.forecastItem) {
-        swiper.swiper.slideTo(3);
+    if (event.target === refs.forecastItem) {        
+        swiper.slideTo(3);
         
     }
 })

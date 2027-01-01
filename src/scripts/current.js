@@ -4,7 +4,7 @@ import { refs } from "./refs.js";
 
 import { log } from "firebase/firestore/pipelines";
 import { getBooks } from "./new-book-storage";
-import { renderBooks, renderRecomends } from "./render-functions.js";
+import { makeRecomends, renderBooks, renderRecomends } from "./render-functions.js";
 import { fetchBooksRemote, updateBookRemote } from "./get-books-from-api.js";
 import {makeActive, makeUnactive} from "./helpers.js"
 
@@ -149,10 +149,15 @@ export async function renderCurrentBooks() {
         
     } else {
         currentContainer.forEach((container) => {
+            
             hideSkeletonOverlay(container);
             container.innerHTML = `<h2 class="current-item-name">Зараз читаю</h2>
-                <p class="current-empty">Поки що нічого не читаєте. Оберіть книгу серед популярних нижче</p>`;
+                <p class="current-empty">Поки що нічого не читаєте. Оберіть книгу серед популярних нижче</p>
+            `;
         });
+        
+        
+        await renderRecomends(currentContainer[1]);
         currentSwipers = [];
     }
 }

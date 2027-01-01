@@ -16,6 +16,7 @@ import { log } from "firebase/crashlytics";
 import { createBookRemote, updateBookRemote, fetchBooksRemote } from "./get-books-from-api.js";
 import { renderFullAnalytics, updInfoAnalytics } from "./analytic.js";
 import { updateAnalyticsCharts } from "./current-diagram.js";
+import { getDateKey } from "./user-info.js";
 const iconsUrl = `${import.meta.env.BASE_URL}img/icons.svg`;
 
 
@@ -205,12 +206,15 @@ refs.recomendModal.addEventListener('click', async (event) => {
     if (action === 'done' || action === 'reading') {
         makeUnactive(refs.recomendModal);
         const done = action === 'done';
+        const date = getDateKey();
+        const dates = []
         await createBookRemote(chosenRecomend);
         
         await updateBookRemote({
             id: chosenRecomend.id,
             done: done,
             current: !done,
+            dates: done ? date : '',
             currentPage: done ? chosenRecomend.pages : 0,
             percent: done ? 100 : 0,
         });

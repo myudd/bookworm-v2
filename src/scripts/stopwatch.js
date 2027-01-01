@@ -17,12 +17,11 @@ let displayedSeconds = 0;
 let displayedMinutes = 0;
 let displayedHours = 0;
 let clicked = false;
+let generalTime = 0;
 
-export const stopwatch = () => {
-  ++milliseconds;
-  increaseMilliseconds();
-  increaseSeconds();
-  increaseHours();
+
+function displayTime() {
+  // increaseMilliseconds();
   if (seconds < 10) {
     displayedSeconds = "0" + seconds.toString();
   } else {
@@ -54,36 +53,68 @@ export const stopwatch = () => {
       displayedSeconds;
   }
 }
+export const stopwatch = () => {
+  ++seconds;
+  increaseSeconds();
+  increaseHours();
+  if (seconds < 60 && minutes === 0) {
+    generalTime = seconds;
+  } else if (minutes >= 1 && hours === 0) {  
+    generalTime = minutes * 60 + seconds;
+
+  } else if (hours >= 1) {
+    generalTime = hours * 3600 + minutes * 60 + seconds
+  }  
+  storage.setTime(generalTime);
+  displayTime();
+}
 let readingTime = 0;
 
-const increaseMilliseconds = () => {
-  if (milliseconds / 100 == 1) {
-    milliseconds -= 100;
-    ++seconds;
-  }
-}
 
-const increaseSeconds = () => {
-  if (seconds / 60 == 1) {
+function increaseSeconds() {
+  
+  if (seconds / 60 >= 1) {
+    minutes += 1;    
     seconds -= 60;
-    minutes += 1;
   }
 }
 
-const increaseHours = () => {
-  if (minutes / 60 == 1) {
-    minutes -= 60;
+function increaseHours(){
+  if (minutes / 60 >= 1) {
     hours += 1;
+    minutes -= 60;
   }
 }
 
 const start = () => {
   if (clicked == false) {
-    timer = window.setInterval(stopwatch, 10);
+    timer = window.setInterval(stopwatch, 1000);
     clicked = true;
   }
 }
-
+function updTimer() {
+  const storaged = storage.getTime();
+  if (storaged > 0) {
+    seconds = storaged;
+    hours = minutes >= 60 ?
+      Math.floor(minutes / 60) :
+      0;
+    minutes = seconds >= 60 ?
+      Math.floor(seconds / 60) :
+      0;
+    seconds = seconds >= 60 ?
+      Math.floor(seconds % 60) :
+      seconds;
+  } else {
+    seconds = 0;
+    minutes = 0;
+    hours = 0;
+  }
+  displayTime();
+  
+  
+}
+updTimer()
 const stop = () => {
   
   readingTime = hours ? ((hours * 60 + minutes) * 60 + seconds) : minutes && !hours ? (minutes * 60 + seconds) : seconds;
@@ -112,6 +143,8 @@ const stop = () => {
     hours = 0;
     refs.displayTime.innerHTML = "00:00:00";
     window.clearInterval(timer);
+    storage.setTime(0);
+    updTimer();
     clicked = false;
 }
   
@@ -133,8 +166,10 @@ const stopwatcherEvents = async (event) => {
     if (event.type === "click") {
       
       if (!event.target.closest('.container')) {
-        makeUnactive(refs.stopwatcher)
-        reset()
+        if (confirm('Ви впевнені, що хочете зупинити таймер?')) {
+          makeUnactive(refs.stopwatcher)
+          reset()
+        }
       }
       
       if (event.target.closest('#start')) {
@@ -182,10 +217,6 @@ const stopwatcherEvents = async (event) => {
         }
 
       }
-      else if (!event.target.closest('.container')) {
-        makeUnactive(refs.stopwatcher);
-        reset();
-    }
     } else if (event.type === "change") {
       if (refs.manualTime.checked) {
         refs.hoursField.removeAttribute('disabled');
@@ -210,6 +241,8 @@ const stopwatcherEvents = async (event) => {
       await addReadingTimeRemote(readingTime, day);
       await renderFullAnalytics();
       refs.stopwatchForm.reset();
+      storage.setTime(0);
+      updTimer();
       makeUnactive(refs.stopwatcher);
       makeUnactive(refs.timeContinue);
     }

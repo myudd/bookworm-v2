@@ -49,7 +49,8 @@ const getBooksbyMonths = (books) => {
     for (let i = 1; i <= 12; i++) {
         const key = String(i).padStart(2, '0');
         valuesArr.push(months[key] || 0);
-    }      
+  } 
+  
   return valuesArr;
 }
 const labelsByMonths = ['Січ', 'Лют', 'Бер', 'Кві', 'Тра', 'Чер', 'Лип', 'Сер', 'Вер', 'Жов', 'Лис', 'Гру'];
@@ -67,7 +68,7 @@ export async function initAnalyticsCharts(books) {
   
   const { labels, values } = genresCount(books);
   const valuesByMonths = getBooksbyMonths(books);
-
+  
   const currentMonth = new Date().getMonth();
 
   genresChart = new Chart (document.getElementById('acquisitions-genres'), {

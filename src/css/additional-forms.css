@@ -137,15 +137,7 @@ body:has(.toggle:checked) .book-clock:has(.clock-check.queue){
     border: none;
     font-size: 14px;
 }
-.stopwatch-wrapper #stop:not(.active){
-    background: var(--text-unactive-dark);
-    color: var(--text-light)
-}
-.stopwatch-wrapper #start:not(.active){
-    background: var(--text-unactive-dark);
-    color: var(--text-light)
-}
-.stopwatch-wrapper #reset:not(.active){
+.stopwatch-wrapper button:not(.active){
     background: var(--text-unactive-dark);
     color: var(--text-light)
 }
@@ -385,7 +377,12 @@ img.actions-preview{
 .stopwatch-form li:has(.weakday.done) label{
     color: var(--text-dark);
 }
-
+body:has(.toggle:checked){
+    .stopwatch-wrapper .buttons button:not(.active){
+        background: #E4EEE888;
+        color: var(--footer-dark);
+    }
+}
 @media screen and (min-width: 768px) {
     .minimize-timer, .done-timer, .stopwatch-wrapper .add-book-close{
         width: 44px;

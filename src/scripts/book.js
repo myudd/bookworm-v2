@@ -84,14 +84,15 @@ export async function removeParams(
     }
     export async function addToQueue(book) {
         if (book.queue) return;
-
         await updateBookRemote({ id: book.id, queue: true, current: false });
+        const books = await fetchBooksRemote();
+        await getQueueInfo(books);
         await renderBooks();
-        await getQueueInfo(await fetchBooksRemote());
+
     }
 export async function removeFromQueue(book) {        
         await updateBookRemote({ id: book.id, queue: false });
-        await renderBooks();
         await getQueueInfo(await fetchBooksRemote());
+        await renderBooks();
         
     }
